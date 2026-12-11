@@ -1,0 +1,2183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>画数名付け提案｜新旧完全一致漢字</title>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --surface-soft: #f3efe9;
+      --text: #2c2a29;
+      --text-sub: #6e6a65;
+      --border: #e5dfd6;
+      --primary: #4e6e63;
+      --primary-dark: #3b564d;
+      --primary-light: #e8f0ed;
+      --boy: #4a789c;
+      --boy-bg: #ebf3f9;
+      --girl: #c26d7a;
+      --girl-bg: #faedf0;
+      --neutral: #7d689e;
+      --neutral-bg: #f1edf8;
+      --accent: #c9964c;
+      --danger: #c75b5b;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(44, 42, 41, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: 0.03em;
+      color: var(--primary-dark);
+    }
+    .strict-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 11px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 6px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--primary-dark);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .fav-count-pill {
+      display: inline-block;
+      min-width: 18px;
+      padding: 0 5px;
+      margin-left: 3px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.72rem;
+      line-height: 1.4;
+    }
+
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 16px 14px 64px;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .section-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .hint {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      margin: 0 0 12px;
+    }
+
+    .stroke-inputs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stroke-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .stroke-box label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .step-btn {
+      width: 30px;
+      height: 36px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .step-btn:active { background: var(--surface-soft); }
+    .stroke-input {
+      width: 52px;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 700;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .filter-group {
+      margin-bottom: 12px;
+    }
+    .filter-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+      display: block;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .chip.boy.active { background: var(--boy); border-color: var(--boy); }
+    .chip.girl.active { background: var(--girl); border-color: var(--girl); }
+    .chip.neutral.active { background: var(--neutral); border-color: var(--neutral); }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; flex: 1; min-width: 140px; }
+    .btn-primary:active { background: var(--primary-dark); }
+    .btn-sub { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+    .btn-danger { background: #fdf0f0; color: var(--danger); border: 1px solid #f0d0d0; }
+
+    .summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      margin-bottom: 12px;
+    }
+    .summary-strong { color: var(--primary-dark); font-weight: 700; }
+
+    .name-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 10px;
+    }
+    .name-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+    }
+    .name-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .name-main {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .name-kanji {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+    .name-kana {
+      font-size: 0.84rem;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+    .fav-toggle {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      color: var(--text-sub);
+      flex-shrink: 0;
+    }
+    .fav-toggle.saved {
+      background: #fff6e6;
+      border-color: #e6c687;
+      color: #a36f1c;
+      font-weight: 700;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .badge-boy { background: var(--boy-bg); color: var(--boy); }
+    .badge-girl { background: var(--girl-bg); color: var(--girl); }
+    .badge-neutral { background: var(--neutral-bg); color: var(--neutral); }
+    .badge-stroke { background: var(--surface-soft); color: var(--text-sub); }
+    .badge-tag { background: var(--primary-light); color: var(--primary-dark); font-weight: 600; }
+
+    .kanji-breakdown {
+      font-size: 0.76rem;
+      color: var(--text-sub);
+      border-top: 1px dashed var(--border);
+      padding-top: 6px;
+      margin-top: 2px;
+    }
+    .kanji-breakdown div { margin-bottom: 2px; }
+
+    /* Palette builder */
+    .palette-preview {
+      background: var(--primary-light);
+      border: 1px solid #cfe0d9;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .preview-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .preview-big {
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--primary-dark);
+    }
+    .preview-save-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .text-input {
+      flex: 1;
+      min-width: 140px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      background: var(--surface);
+    }
+    .slot-block {
+      margin-bottom: 14px;
+    }
+    .slot-header {
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--primary-dark);
+    }
+    .kanji-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .k-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 6px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 58px;
+    }
+    .k-chip .k-char {
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .k-chip .k-read {
+      font-size: 0.66rem;
+      color: var(--text-sub);
+      max-width: 72px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .k-chip.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .k-chip.selected .k-read { color: #e2eee9; }
+
+    /* Batch textarea */
+    textarea.batch-input {
+      width: 100%;
+      min-height: 120px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: var(--bg);
+      color: var(--text);
+      resize: vertical;
+    }
+    .batch-group {
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .batch-group:last-child { border-bottom: none; margin-bottom: 0; }
+    .batch-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--primary-dark);
+    }
+
+    /* Favorites */
+    .memo-input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 0.78rem;
+      background: var(--bg);
+      color: var(--text);
+      margin-top: 4px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 26px 12px;
+      color: var(--text-sub);
+      font-size: 0.86rem;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(44, 42, 41, 0.92);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 520px) {
+      .stroke-inputs { gap: 6px; }
+      .stroke-input { width: 42px; font-size: 0.96rem; }
+      .step-btn { width: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="title-row">
+        <h1>画数名付け提案</h1>
+        <span class="strict-badge">新旧・康熙字典 完全一致漢字のみ</span>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="search">画数から探す</button>
+        <button class="tab-btn" data-tab="batch">まとめて照合</button>
+        <button class="tab-btn" data-tab="favorites">お気に入り<span class="fav-count-pill" id="favCountPill">0</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- タブ1：画数から探す -->
+    <section id="tab-search" class="panel active">
+      <div class="card">
+        <div class="section-title">
+          <span>名前の画数を入力</span>
+          <button class="btn btn-sub btn-sm" id="clearSearchBtn">クリア</button>
+        </div>
+        <p class="hint">既存ツールで絞った画数を入力してください。3文字目を空欄にすると2文字名、入力すると3文字名を検索します（1文字目だけ入力など部分一致も可）。</p>
+
+        <div class="stroke-inputs">
+          <div class="stroke-box">
+            <label for="s1">1文字目</label>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-target="s1" data-delta="-1">−</button>
+              <input id="s1" class="stroke-input" type="number" inputmode="numeric" min="1" max="18" placeholder="画" />
+              <button type="button" class="step-btn" data-target="s1" data-delta="1">＋</button>
+            </div>
+          </div>
+          <div class="stroke-box">
+            <label for="s2">2文字目</label>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-target="s2" data-delta="-1">−</button>
+              <input id="s2" class="stroke-input" type="number" inputmode="numeric" min="1" max="18" placeholder="画" />
+              <button type="button" class="step-btn" data-target="s2" data-delta="1">＋</button>
+            </div>
+          </div>
+          <div class="stroke-box">
+            <label for="s3">3文字目（任意）</label>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-target="s3" data-delta="-1">−</button>
+              <input id="s3" class="stroke-input" type="number" inputmode="numeric" min="1" max="18" placeholder="空欄" />
+              <button type="button" class="step-btn" data-target="s3" data-delta="1">＋</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">性別</span>
+          <div class="chips" id="genderChips">
+            <button type="button" class="chip active" data-gender="all">すべて</button>
+            <button type="button" class="chip boy" data-gender="boy">男の子</button>
+            <button type="button" class="chip girl" data-gender="girl">女の子</button>
+            <button type="button" class="chip neutral" data-gender="neutral">中性</button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">イメージ</span>
+          <div class="chips" id="tagChips">
+            <button type="button" class="chip active" data-tag="all">すべて</button>
+            <button type="button" class="chip" data-tag="自然・空">自然・空</button>
+            <button type="button" class="chip" data-tag="和風・上品">和風・上品</button>
+            <button type="button" class="chip" data-tag="爽やか・知性">爽やか・知性</button>
+            <button type="button" class="chip" data-tag="音楽・彩り">音楽・彩り</button>
+            <button type="button" class="chip" data-tag="優しさ・絆">優しさ・絆</button>
+            <button type="button" class="chip" data-tag="飛躍・力強さ">飛躍・力強さ</button>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn btn-primary" id="searchBtn">この条件で提案を表示</button>
+          <button type="button" class="btn btn-sub" id="copyUrlBtn">条件URLをコピー</button>
+        </div>
+      </div>
+
+      <!-- 結果A：おすすめ名前候補 -->
+      <div class="card">
+        <div class="section-title">
+          <span>おすすめ名前候補</span>
+          <span id="resultCountText" class="strict-badge">0件</span>
+        </div>
+        <div class="summary-bar" id="searchSummaryBar"></div>
+        <div id="nameResults" class="name-grid"></div>
+      </div>
+
+      <!-- 結果B：漢字組み合わせパレット -->
+      <div class="card">
+        <div class="section-title">
+          <span>完全一致漢字パレット（自由に組み合わせ）</span>
+        </div>
+        <p class="hint">入力した画数に当てはまる「新旧完全一致漢字」を桁ごとに表示します。タップしてオリジナルの名前候補を組み立てられます。</p>
+        <div id="paletteArea"></div>
+      </div>
+    </section>
+
+    <!-- タブ2：まとめて照合 -->
+    <section id="tab-batch" class="panel">
+      <div class="card">
+        <div class="section-title">
+          <span>複数パターンの一括照合</span>
+          <button type="button" class="btn btn-sub btn-sm" id="insertSampleBatchBtn">例を入れる</button>
+        </div>
+        <p class="hint">既存ツールで出た画数の組み合わせを改行区切りで貼り付けてください。<br>例：<code>9-12</code>、<code>11, 4</code>、<code>6-2-9</code>、<code>8画 9画</code> など記号は自動で読み取ります。</p>
+
+        <textarea id="batchInput" class="batch-input" placeholder="9-12&#10;11-4&#10;12-6&#10;6-2-9"></textarea>
+
+        <div class="filter-group" style="margin-top:12px;">
+          <span class="filter-label">性別フィルタ</span>
+          <div class="chips" id="batchGenderChips">
+            <button type="button" class="chip active" data-gender="all">すべて</button>
+            <button type="button" class="chip boy" data-gender="boy">男の子</button>
+            <button type="button" class="chip girl" data-gender="girl">女の子</button>
+            <button type="button" class="chip neutral" data-gender="neutral">中性</button>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn btn-primary" id="runBatchBtn">一括照合する</button>
+          <button type="button" class="btn btn-sub" id="clearBatchBtn">クリア</button>
+        </div>
+      </div>
+
+      <div class="card" id="batchResultCard" style="display:none;">
+        <div class="section-title">
+          <span>照合結果</span>
+          <span id="batchCountBadge" class="strict-badge"></span>
+        </div>
+        <div id="batchResults"></div>
+      </div>
+    </section>
+
+    <!-- タブ3：お気に入り -->
+    <section id="tab-favorites" class="panel">
+      <div class="card">
+        <div class="section-title">
+          <span>お気に入り候補とバックアップ</span>
+        </div>
+        <p class="hint">ブラウザの履歴消去に備えて、JSONファイルとして書き出し・復元ができます。</p>
+        <div class="action-row">
+          <button type="button" class="btn btn-sub btn-sm" id="exportFavBtn">JSONで書き出す</button>
+          <button type="button" class="btn btn-sub btn-sm" id="importFavBtn">JSONから復元</button>
+          <input type="file" id="importFavFile" accept="application/json" style="display:none;" />
+          <button type="button" class="btn btn-danger btn-sm" id="clearFavBtn" style="margin-left:auto;">全削除</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="favoritesList" class="name-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* =========================================================================
+     * 1. 漢字マスタ（新字体・旧字体・康熙字典の部首換算が完全一致する漢字のみ）
+     *    追加する場合：[漢字, 画数, 読み, 意味・イメージ]
+     * ========================================================================= */
+    const KANJI_DATA = [
+      // 1画
+      ["一", 1, "いち・かず・はじめ・ひと", "始まり・唯一・まっすぐ"],
+      // 2画
+      ["人", 2, "ひと・と・じん", "思いやり・人との縁"],
+      ["乃", 2, "の・だい", "柔らかさ・しなやか"],
+      ["二", 2, "じ・ふ・ふた", "調和・並び立つ"],
+      ["力", 2, "りき・ちから", "生命力・行動力"],
+      // 3画
+      ["大", 3, "だい・ひろ・はる・た", "広大な心・のびやか"],
+      ["久", 3, "く・ひさ・ひさし", "永続・穏やかな歳月"],
+      ["子", 3, "こ・し・ね", "愛らしさ・誠実"],
+      ["千", 3, "ち・せん・かず", "豊かさ・限りない可能性"],
+      ["丈", 3, "じょう・たけ・とも", "頼もしさ・芯の強さ"],
+      ["士", 3, "し・と・あき", "志・誠実な品格"],
+      ["弓", 3, "ゆ・ゆみ", "しなやかさ・目標を射抜く"],
+      ["夕", 3, "ゆ・ゆう", "穏やかな夕暮れ・情緒"],
+      ["三", 3, "み・みつ・さん", "安定・調和"],
+      // 4画
+      ["太", 4, "た・たい・ひろ", "おおらか・健やか"],
+      ["斗", 4, "と・とう", "北斗の星・広い器"],
+      ["介", 4, "すけ・かい・ゆき", "人を支える・誠実"],
+      ["仁", 4, "じん・ひと・と・に", "慈しみ・思いやり"],
+      ["天", 4, "てん・そら・あま・たか", "澄み渡る大空・高み"],
+      ["心", 4, "こころ・ここ・み・しん", "優しい心・純粋"],
+      ["月", 4, "つき・るな・づき", "静かな光・美しさ"],
+      ["日", 4, "ひ・はる・あき", "温もり・明るい希望"],
+      ["文", 4, "ふみ・あや・ぶん", "知性・美しい彩り"],
+      ["元", 4, "げん・もと・はじめ", "健やか・原点"],
+      ["友", 4, "とも・ゆ・ゆう", "友情・助け合い"],
+      ["巴", 4, "とも・ともえ・は", "和の美・巡るご縁"],
+      // 5画
+      ["生", 5, "い・き・せい・しょう・み", "みずみずしい生命力"],
+      ["央", 5, "おう・ひろ・ひさ・ちか", "中心・明るく広がる"],
+      ["司", 5, "つかさ・し・じ", "統率力・誠実な導き"],
+      ["史", 5, "ふみ・し・ちか", "学び・歴史を紡ぐ"],
+      ["世", 5, "せ・よ・せい", "世界・時代を彩る"],
+      ["弘", 5, "ひろ・ひろし・こう", "広い心・伸びやか"],
+      ["功", 5, "こう・いさお・のり", "努力の結晶・実り"],
+      ["正", 5, "まさ・しょう・ただ", "まっすぐ・誠実"],
+      ["永", 5, "えい・はる・ひさ・とわ", "長く続く幸せ"],
+      ["冬", 5, "ふゆ・とう", "凛とした静けさ"],
+      ["白", 5, "はく・しろ・あき", "清らか・純粋"],
+      ["令", 5, "れい・りょう・よし", "麗しさ・気品"],
+      ["未", 5, "み・ひつじ", "無限の未来"],
+      ["可", 5, "か・よし", "愛らしさ・可能性"],
+      ["由", 5, "ゆ・よし・ゆき", "自由・のびやか"],
+      ["平", 5, "へい・たいら・ひら", "平和・穏やか"],
+      ["玄", 5, "げん・はる", "奥深さ・落ち着き"],
+      ["禾", 5, "か・のぎ", "実り・豊かさ"],
+      // 6画
+      ["光", 6, "ひかり・ひかる・こう・み", "希望の光・輝き"],
+      ["衣", 6, "い・え・きぬ", "包み込む優しさ"],
+      ["羽", 6, "は・はね・う・わ", "軽やかに羽ばたく"],
+      ["帆", 6, "ほ・はん", "順風・前向きな旅立ち"],
+      ["匠", 6, "たくみ・しょう", "確かな技・創造力"],
+      ["旭", 6, "あさひ・あき・きょく", "昇る朝日・明るい未来"],
+      ["朱", 6, "あか・あけ・しゅ・す", "華やかな朱色・温もり"],
+      ["伊", 6, "い・これ・ただ", "凛とした知性"],
+      ["圭", 6, "けい・きよ・よし", "清らかな玉・品格"],
+      ["吉", 6, "きち・よし", "幸運・めでたさ"],
+      ["安", 6, "あん・やす・あ", "安らぎ・穏やか"],
+      ["好", 6, "こ・よし・み", "愛される人柄"],
+      ["妃", 6, "ひ・き・きさき", "気品・優雅さ"],
+      ["守", 6, "まもる・もり・しゅ", "大切なものを守る強さ"],
+      ["向", 6, "ひなた・こう・むく", "前向き・日だまり"],
+      ["丞", 6, "じょう・すけ", "助け合う・頼もしさ"],
+      // 7画
+      ["希", 7, "のぞみ・き・まれ", "希望・かけがえのなさ"],
+      ["杏", 7, "あん・あんず・きょう", "可憐な花・愛らしさ"],
+      ["里", 7, "り・さと", "安らぐ故郷・温もり"],
+      ["志", 7, "し・こころ・ゆき", "高い志・揺るがない心"],
+      ["秀", 7, "しゅう・ひで・ほ", "際立つ才能・実り"],
+      ["杜", 7, "もり・と", "豊かな森・調和"],
+      ["良", 7, "りょう・よし・ら", "素直さ・良縁"],
+      ["利", 7, "り・とし・かず", "明敏さ・実り"],
+      ["佐", 7, "さ・すけ・たすく", "支え合い・優しさ"],
+      ["伸", 7, "しん・のぶ", "すくすく伸びる"],
+      ["佑", 7, "ゆう・ゆ・すけ", "助け・恵み"],
+      ["伶", 7, "れい・りょう", "澄んだ音色・聡明"],
+      ["伽", 7, "か・とぎ", "寄り添う優しさ"],
+      ["吾", 7, "ご・あ・われ", "自分らしさ・芯の強さ"],
+      ["見", 7, "み・けん", "見通す力・広い視野"],
+      // 8画
+      ["明", 8, "あかり・あきら・めい・はる", "明るさ・澄んだ知性"],
+      ["空", 8, "そら・くう・あき", "果てしない青空・自由"],
+      ["和", 8, "かず・わ・のどか・なごみ・やまと", "調和・穏やかな心"],
+      ["依", 8, "い・より・え", "寄り添う・信頼"],
+      ["奈", 8, "な・だい", "可憐さ・しなやか"],
+      ["佳", 8, "か・けい・よし", "麗しさ・品格"],
+      ["季", 8, "き・とき・すえ", "季節の恵み・みずみずしさ"],
+      ["知", 8, "とも・ち・さと", "豊かな知性・思いやり"],
+      ["幸", 8, "さち・ゆき・こう", "幸せ・福をもたらす"],
+      ["宙", 8, "そら・ちゅう・ひろ", "広大な宇宙・ロマン"],
+      ["昇", 8, "しょう・のぼる・あき", "上昇・前向きな成長"],
+      ["尚", 8, "なお・しょう・たか", "気高さ・尊び"],
+      ["昌", 8, "しょう・まさ・あき", "光り輝く繁栄"],
+      ["昂", 8, "こう・あきら・たか", "志高く・輝かしい"],
+      ["采", 8, "こと・あや・さい", "華やかな彩り・才気"],
+      ["弦", 8, "げん・ゆづる・つる", "凛とした音色・張りのある心"],
+      ["岳", 8, "がく・たけ・たかし", "雄大な山・揺るぎない心"],
+      ["卓", 8, "たく・すぐる・たか", "秀でた才・自立心"],
+      ["松", 8, "まつ・しょう", "常緑の生命力・誠実"],
+      ["東", 8, "あずま・はる・とう", "朝日が昇る方角・春"],
+      ["青", 8, "あお・あおい・せい", "澄み渡る爽やかさ"],
+      // 9画
+      ["音", 9, "おと・ね・のん・と", "心地よい響き・感性"],
+      ["春", 9, "はる・しゅん", "温かな春・芽吹き"],
+      ["秋", 9, "あき・しゅう", "実りの季節・落ち着き"],
+      ["星", 9, "ほし・せい・あかり・きら", "夜空の輝き・希望"],
+      ["美", 9, "み・び・よし・はる", "内面と外面の美しさ"],
+      ["咲", 9, "さき・さく・えみ・さ", "笑顔が花開く"],
+      ["奏", 9, "かなで・かな・そう", "調和を奏でる・達成"],
+      ["律", 9, "りつ・り・ただし", "整った旋律・誠実さ"],
+      ["柚", 9, "ゆず・ゆ", "爽やかな香り・実り"],
+      ["柊", 9, "しゅう・ひいらぎ・とう", "冬に咲く凛とした強さ"],
+      ["風", 9, "かぜ・ふう・かざ", "爽やかな風・自由"],
+      ["香", 9, "か・かおり・こう・こ", "芳しい魅力・上品さ"],
+      ["紀", 9, "き・のり・とし", "筋道の通った品格"],
+      ["紅", 9, "べに・くれない・こう", "気品ある彩り"],
+      ["亮", 9, "りょう・あきら・すけ", "澄んだ明るさ・誠実"],
+      ["俊", 9, "しゅん・とし・すぐる", "優れた才能・爽やか"],
+      ["信", 9, "しん・のぶ・まこと", "信頼・真心"],
+      ["勇", 9, "ゆう・いさむ", "一歩踏み出す勇気"],
+      ["昭", 9, "あき・あきら・しょう", "明るく照らす"],
+      ["映", 9, "はえ・あき・えい・てる", "光り映える美しさ"],
+      ["泉", 9, "いずみ・せん", "清らかな湧き水・尽きない恵み"],
+      ["虹", 9, "にじ・こう", "架け橋・彩り豊かな未来"],
+      ["飛", 9, "ひ・とぶ・あすか", "軽やかな飛躍"],
+      ["哉", 9, "や・さい・ちか", "おおらか・感嘆の美"],
+      ["昴", 9, "すばる・こう", "輝く星団・一つに結ぶ"],
+      ["柾", 9, "まさ・まさき", "まっすぐな木目・誠実"],
+      // 10画
+      ["紗", 10, "さ・さや・しゃ・すず", "繊細で透き通る美しさ"],
+      ["夏", 10, "なつ・か", "太陽の生命力・明るさ"],
+      ["桃", 10, "もも・とう", "愛らしさ・すこやかな実り"],
+      ["桐", 10, "きり・とう", "高貴な佇まい・まっすぐ"],
+      ["桂", 10, "けい・かつら・よし", "香り高い気品"],
+      ["航", 10, "こう・わたる・かず", "大海を渡る行動力"],
+      ["隼", 10, "はやと・しゅん・はや", "鋭い知性とスピード"],
+      ["純", 10, "じゅん・すみ・よし", "混じりけのない純粋さ"],
+      ["紘", 10, "こう・ひろ・ひろし", "大きく広がる世界"],
+      ["紡", 10, "つむぎ・つむぐ・ぼう", "縁や物語を丁寧に紡ぐ"],
+      ["朔", 10, "さく・はじめ", "新月・新たな始まり"],
+      ["晃", 10, "あきら・こう・てる", "太陽のように輝く"],
+      ["剛", 10, "ごう・たけし・つよし", "揺るぎない強さ"],
+      ["倫", 10, "りん・とも・みち", "人との調和・誠実な道"],
+      ["素", 10, "もと・そ・しろ", "ありのままの純粋さ"],
+      ["笑", 10, "えみ・しょう・にこ", "周囲を照らす笑顔"],
+      ["峻", 10, "しゅん・たか・たかし", "気高くそびえる志"],
+      ["峰", 10, "みね・ほう・たか", "高みを目指す力"],
+      ["晏", 10, "あん・はる・やす", "穏やかで晴れやかな空"],
+      // 11画
+      ["彩", 11, "あや・さい・さ・いろ", "豊かな彩り・魅力"],
+      ["唯", 11, "ゆい・い・ただ", "かけがえのない存在"],
+      ["悠", 11, "ゆう・はる・はるか・ひさ", "ゆったりとした大らかさ"],
+      ["紬", 11, "つむぎ・つむぐ", "丈夫で温かな絆"],
+      ["梨", 11, "り・なし・りん", "みずみずしさ・可憐"],
+      ["梓", 11, "あずさ・し", "しなやかな強さ・和の趣"],
+      ["健", 11, "けん・たける・すこやか", "すこやかな心身"],
+      ["雪", 11, "ゆき・せつ", "清らか・静謐な美しさ"],
+      ["望", 11, "のぞみ・のぞむ・み", "希望・遠くを見渡す"],
+      ["啓", 11, "けい・ひらく・ひろ", "道を切り拓く知性"],
+      ["康", 11, "こう・やす", "健やか・安らかな日々"],
+      ["崇", 11, "たかし・しゅう・そう", "気高さ・尊敬される人柄"],
+      ["彬", 11, "あきら・あき・よし", "文武の調和・麗しさ"],
+      ["爽", 11, "そう・さやか・あきら", "清々しさ・明朗"],
+      ["麻", 11, "ま・あさ", "まっすぐ健やかに育つ"],
+      ["紺", 11, "こん", "深みのある品格"],
+      ["絃", 11, "げん・いと・つる", "美しい音色・絆"],
+      ["晨", 11, "しん・あさ・あき", "清々しい夜明け"],
+      // 12画
+      ["翔", 12, "しょう・かける・と・は", "大空へ大きく羽ばたく"],
+      ["晴", 12, "はる・はれ・せい", "晴れやかな心・希望"],
+      ["結", 12, "ゆい・ゆ・ゆう・むすぶ", "良縁を結ぶ・実り"],
+      ["絢", 12, "あや・けん・じゅん", "きらびやかで上品な彩り"],
+      ["紫", 12, "ゆかり・むらさき・し", "高貴な和の彩り"],
+      ["智", 12, "とも・ち・さと", "深い知恵・思いやり"],
+      ["朝", 12, "あさ・とも・ちょう", "爽やかな始まり"],
+      ["貴", 12, "たか・き・よし", "気品・尊い存在"],
+      ["尊", 12, "たける・みこと・そん", "尊厳・敬われる心"],
+      ["景", 12, "けい・かげ・あき", "美しい光景・明るさ"],
+      ["晶", 12, "あきら・あき・しょう", "水晶のように澄んだ輝き"],
+      ["創", 12, "そう・はじめ", "新しい価値を創り出す"],
+      ["喜", 12, "き・よし・はる", "喜びに満ちた人生"],
+      ["善", 12, "ぜん・よし", "善い行い・優しい心"],
+      ["嵐", 12, "らん・あらし", "力強い風・躍動感"],
+      ["森", 12, "もり・しん", "豊かな自然と包容力"],
+      ["統", 12, "とう・おさむ・のり", "全体をまとめる調和力"],
+      ["雅", 12, "みやび・まさ・みや", "上品で洗練された美"],
+      ["順", 12, "じゅん・なお・ゆき", "素直さ・順調な歩み"],
+      ["博", 12, "ひろし・ひろ・はく", "広い見識・豊かな心"],
+      ["雄", 12, "ゆう・お・たけ", "雄大さ・たくましさ"],
+      ["凱", 12, "がい・かい・よし", "喜び・実りある勝利"],
+      // 13画
+      ["愛", 13, "あい・あ・まな・え", "深い愛情・慈しみ"],
+      ["楓", 13, "かえで・ふう・かえ", "美しい彩り・自然の趣"],
+      ["詩", 13, "うた・し・こと", "豊かな感性・美しい言葉"],
+      ["椿", 13, "つばき・ちん", "凛とした美しさ・長寿"],
+      ["想", 13, "そう・おもい・こころ", "思いやり・豊かな想像力"],
+      ["聖", 13, "せい・ひじり・さと・きよ", "清らかで気高い心"],
+      ["廉", 13, "れん・きよし", "清廉・まっすぐな誠実さ"],
+      ["嵩", 13, "たかし・しゅう・たか", "雄大な山・豊かな器"],
+      ["煌", 13, "こう・きら・あきら", "きらめく光・華やかさ"],
+      ["暖", 13, "だん・はる・のん", "日だまりのような温かさ"],
+      ["照", 13, "てる・あき・しょう", "周囲を明るく照らす"],
+      ["鈴", 13, "すず・りん・れい", "澄んだ鈴の音・可憐"],
+      ["睦", 13, "むつ・むつみ・ちか", "仲睦まじさ・温かな絆"],
+      ["稔", 13, "みのる・みのり・とし", "豊かな実り・充実"],
+      ["靖", 13, "やす・せい・おさむ", "安らか・平和な心"],
+      ["義", 13, "よし・ぎ・ただ", "誠実さ・揺るがない信念"],
+      // 14画
+      ["颯", 14, "そう・はやて・はや", "清々しい風・爽快さ"],
+      ["歌", 14, "うた・か", "喜びを歌う・豊かな表現"],
+      ["綾", 14, "あや・りょう", "繊細な織り模様・上品"],
+      ["綺", 14, "き・あや", "光沢ある美しさ・華やか"],
+      ["維", 14, "い・ゆい・つな", "絆をつなぐ・芯の強さ"],
+      ["翠", 14, "すい・みどり・あきら", "翡翠のように澄んだ緑"],
+      ["豪", 14, "ごう・たけし・すぐる", "おおらかなスケール"],
+      ["嘉", 14, "よし・か・ひろ", "めでたさ・慶び"],
+      ["彰", 14, "あきら・あき・しょう", "美しい輝き・明晰さ"],
+      ["緋", 14, "ひ・あけ・あか", "鮮やかな和の彩り"],
+      ["暢", 14, "ちょう・のぶ・とおる", "のびのびとした心"],
+      ["銀", 14, "ぎん・しろ", "澄んだ銀の輝き・凛々しさ"],
+      ["鳴", 14, "めい・なる・なり", "響き渡る声・存在感"],
+      // 15画
+      ["輝", 15, "き・てる・ひかる・あきら", "眩い輝き・才能の開花"],
+      ["慶", 15, "けい・よし・のり", "慶び・祝福に満ちた日々"],
+      ["慧", 15, "けい・さと・さとし・え", "本質を見抜く深い知恵"],
+      ["諒", 15, "りょう・まこと・あきら", "誠実・相手を思いやる心"],
+      ["黎", 15, "れい・くろ", "夜明け・新たな光"],
+      ["毅", 15, "き・たけし・つよし", "揺るがない意志の強さ"],
+      // 16画
+      ["龍", 16, "りゅう・たつ・りょう", "天へ昇る力強さ・大志"],
+      ["樹", 16, "いつき・き・じゅ・たつき", "大地に根を張る生命力"],
+      ["橙", 16, "だい・とう", "温かな橙色・代々続く実り"],
+      ["橘", 16, "たちばな・きつ", "常緑の気品・芳しい香り"],
+      ["錦", 16, "にしき・きん", "華やかな彩り・豊かな実り"],
+      ["叡", 16, "えい・さとし・あきら", "深い叡智・明晰さ"],
+      // 17画
+      ["優", 17, "ゆう・ゆ・まさ・すぐる", "深い優しさと品格"],
+      ["駿", 17, "しゅん・はや・とし", "軽快な才気・躍動感"],
+      ["瞳", 17, "ひとみ・とう・あきら", "澄んだまなざし・純粋"],
+      ["霞", 17, "かすみ・か", "春霞の柔らかな情景"],
+      ["謙", 17, "けん・ゆずる", "謙虚さ・奥ゆかしい知性"],
+      ["嶺", 17, "れい・みね・りょう", "気高く澄んだ峰"],
+      // 18画
+      ["織", 18, "おり・し・しき", "豊かな人生を織りなす"],
+      ["雛", 18, "ひな・すう", "愛らしさ・すこやかな成長"],
+      ["曜", 18, "よう・あき・てる", "太陽や星のように輝く"],
+      ["櫂", 18, "かい・とう", "自ら未来へ漕ぎ出す力"]
+    ];
+
+    /* =========================================================================
+     * 2. おすすめ名前辞書（構成する全漢字はKANJI_DATAから自動照合・画数計算）
+     *    形式：[漢字名, よみ, 性別('boy'|'girl'|'neutral'), タグ配列]
+     * ========================================================================= */
+    const NAME_DATA = [
+      // --- 男の子（2文字） ---
+      ["一翔", "いっと / かずと", "boy", ["飛躍・力強さ", "自然・空"]],
+      ["一晴", "かずはる / いっせい", "boy", ["自然・空", "爽やか・知性"]],
+      ["一颯", "いっさ", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["一輝", "かずき / いつき", "boy", ["飛躍・力強さ", "爽やか・知性"]],
+      ["一樹", "いつき / かずき", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["一太", "いちた / かずた", "boy", ["飛躍・力強さ", "優しさ・絆"]],
+      ["一斗", "かずと / いっと", "boy", ["自然・空", "爽やか・知性"]],
+      ["一仁", "かずひと", "boy", ["優しさ・絆", "和風・上品"]],
+      ["一明", "かずあき", "boy", ["爽やか・知性", "和風・上品"]],
+      ["大翔", "はると / ひろと / だいと", "boy", ["飛躍・力強さ", "自然・空"]],
+      ["大晴", "たいせい / ひろはる", "boy", ["自然・空", "爽やか・知性"]],
+      ["大輝", "だいき / はるき", "boy", ["飛躍・力強さ", "爽やか・知性"]],
+      ["大樹", "だいき / たいき", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["大和", "やまと", "boy", ["和風・上品", "優しさ・絆"]],
+      ["大智", "だいち / たいち", "boy", ["爽やか・知性", "飛躍・力強さ"]],
+      ["大貴", "だいき / ひろき", "boy", ["和風・上品", "爽やか・知性"]],
+      ["大志", "たいし", "boy", ["飛躍・力強さ", "爽やか・知性"]],
+      ["大雅", "たいが", "boy", ["和風・上品", "飛躍・力強さ"]],
+      ["太一", "たいち", "boy", ["爽やか・知性", "飛躍・力強さ"]],
+      ["太晴", "たいせい", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["太智", "たいち", "boy", ["爽やか・知性"]],
+      ["仁翔", "じんと", "boy", ["優しさ・絆", "飛躍・力強さ"]],
+      ["仁志", "ひとし / じんし", "boy", ["優しさ・絆", "爽やか・知性"]],
+      ["天翔", "てんしょう / そらと", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["天晴", "あっぱれ / てんせい", "boy", ["自然・空", "爽やか・知性"]],
+      ["文太", "ぶんた", "boy", ["爽やか・知性", "和風・上品"]],
+      ["元太", "げんた", "boy", ["飛躍・力強さ", "優しさ・絆"]],
+      ["友樹", "ゆうき / ともき", "boy", ["優しさ・絆", "自然・空"]],
+      ["友晴", "ともはる", "boy", ["優しさ・絆", "自然・空"]],
+      ["央翔", "おうと / ひろと", "boy", ["飛躍・力強さ", "自然・空"]],
+      ["央晴", "おうせい / ひろはる", "boy", ["自然・空", "爽やか・知性"]],
+      ["永翔", "えいと / はると", "boy", ["飛躍・力強さ", "自然・空"]],
+      ["永晴", "えいせい / とわはる", "boy", ["自然・空", "優しさ・絆"]],
+      ["永人", "えいと / はると", "boy", ["優しさ・絆", "爽やか・知性"]],
+      ["弘樹", "ひろき", "boy", ["自然・空", "爽やか・知性"]],
+      ["正樹", "まさき", "boy", ["爽やか・知性", "和風・上品"]],
+      ["玄太", "げんた", "boy", ["和風・上品", "飛躍・力強さ"]],
+      ["令央", "れお", "boy", ["爽やか・知性", "和風・上品"]],
+      ["光晴", "みつはる / こうせい", "boy", ["自然・空", "爽やか・知性"]],
+      ["光翔", "こうと / ひろと", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["光輝", "こうき / みつき", "boy", ["飛躍・力強さ", "爽やか・知性"]],
+      ["光太", "こうた", "boy", ["自然・空", "爽やか・知性"]],
+      ["光人", "あきと / ひろと", "boy", ["自然・空", "優しさ・絆"]],
+      ["旭翔", "あきと / あさと", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["圭太", "けいた", "boy", ["爽やか・知性", "和風・上品"]],
+      ["圭吾", "けいご", "boy", ["爽やか・知性", "和風・上品"]],
+      ["圭佑", "けいすけ", "boy", ["優しさ・絆", "爽やか・知性"]],
+      ["圭一", "けいいち", "boy", ["爽やか・知性", "和風・上品"]],
+      ["匠太", "しょうた / たくた", "boy", ["爽やか・知性", "飛躍・力強さ"]],
+      ["匠人", "たくと", "boy", ["爽やか・知性", "和風・上品"]],
+      ["希翔", "きと / のぞと", "boy", ["飛躍・力強さ", "爽やか・知性"]],
+      ["秀太", "しゅうた", "boy", ["爽やか・知性", "飛躍・力強さ"]],
+      ["秀樹", "ひでき", "boy", ["自然・空", "爽やか・知性"]],
+      ["良太", "りょうた", "boy", ["優しさ・絆", "爽やか・知性"]],
+      ["佑太", "ゆうた", "boy", ["優しさ・絆", "爽やか・知性"]],
+      ["佑樹", "ゆうき", "boy", ["優しさ・絆", "自然・空"]],
+      ["佑介", "ゆうすけ", "boy", ["優しさ・絆", "爽やか・知性"]],
+      ["佑人", "ゆうと", "boy", ["優しさ・絆", "爽やか・知性"]],
+      ["佑斗", "ゆうと", "boy", ["優しさ・絆", "自然・空"]],
+      ["佑翔", "ゆうと / ゆうしょう", "boy", ["優しさ・絆", "飛躍・力強さ"]],
+      ["伸太", "しんた", "boy", ["飛躍・力強さ", "爽やか・知性"]],
+      ["伶央", "れお", "boy", ["音楽・彩り", "爽やか・知性"]],
+      ["伶斗", "れいと", "boy", ["爽やか・知性", "自然・空"]],
+      ["明翔", "あきと / はると", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["明人", "あきと / はると", "boy", ["自然・空", "優しさ・絆"]],
+      ["空翔", "そらと / あきと", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["空太", "そうた / そらた", "boy", ["自然・空", "爽やか・知性"]],
+      ["空斗", "そらと / あきと", "boy", ["自然・空", "爽やか・知性"]],
+      ["和晴", "かずはる", "boy", ["和風・上品", "自然・空"]],
+      ["和翔", "かずと / わと", "boy", ["和風・上品", "飛躍・力強さ"]],
+      ["和樹", "かずき", "boy", ["和風・上品", "自然・空"]],
+      ["和輝", "かずき", "boy", ["和風・上品", "爽やか・知性"]],
+      ["和人", "かずと", "boy", ["和風・上品", "優しさ・絆"]],
+      ["知晴", "ちはる / ともはる", "boy", ["爽やか・知性", "自然・空"]],
+      ["知樹", "ともき", "boy", ["爽やか・知性", "自然・空"]],
+      ["幸太", "こうた", "boy", ["優しさ・絆", "爽やか・知性"]],
+      ["幸樹", "こうき", "boy", ["優しさ・絆", "自然・空"]],
+      ["昇太", "しょうた", "boy", ["飛躍・力強さ", "自然・空"]],
+      ["尚樹", "なおき", "boy", ["和風・上品", "自然・空"]],
+      ["尚人", "なおと", "boy", ["和風・上品", "優しさ・絆"]],
+      ["昂輝", "こうき", "boy", ["飛躍・力強さ", "自然・空"]],
+      ["弦太", "げんた", "boy", ["音楽・彩り", "和風・上品"]],
+      ["岳斗", "がくと / たけと", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["卓人", "たくと", "boy", ["爽やか・知性"]],
+      ["春翔", "はると", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["春斗", "はると", "boy", ["自然・空", "爽やか・知性"]],
+      ["春人", "はると", "boy", ["自然・空", "優しさ・絆"]],
+      ["春太", "はるた / しゅんた", "boy", ["自然・空", "優しさ・絆"]],
+      ["春樹", "はるき", "boy", ["自然・空", "爽やか・知性"]],
+      ["春輝", "はるき", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["秋翔", "あきと", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["秋人", "あきと", "boy", ["自然・空", "和風・上品"]],
+      ["星翔", "せいと / ほしと", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["星斗", "せいと / ほしと", "boy", ["自然・空", "爽やか・知性"]],
+      ["星輝", "せいき / ほしき", "boy", ["自然・空", "音楽・彩り"]],
+      ["奏太", "そうた / かなた", "boy", ["音楽・彩り", "爽やか・知性"]],
+      ["奏斗", "かなと / そうと", "boy", ["音楽・彩り", "自然・空"]],
+      ["奏人", "かなと / そうと", "boy", ["音楽・彩り", "優しさ・絆"]],
+      ["奏翔", "かなと / そうと", "boy", ["音楽・彩り", "飛躍・力強さ"]],
+      ["奏大", "かなた / そうた", "boy", ["音楽・彩り", "飛躍・力強さ"]],
+      ["律翔", "りっと", "boy", ["音楽・彩り", "飛躍・力強さ"]],
+      ["律斗", "りっと", "boy", ["音楽・彩り", "爽やか・知性"]],
+      ["律人", "りっと / りつと", "boy", ["音楽・彩り", "優しさ・絆"]],
+      ["律樹", "りつき", "boy", ["音楽・彩り", "自然・空"]],
+      ["柊太", "しゅうた", "boy", ["自然・空", "和風・上品"]],
+      ["柊斗", "しゅうと", "boy", ["自然・空", "爽やか・知性"]],
+      ["柊人", "しゅうと", "boy", ["自然・空", "優しさ・絆"]],
+      ["風太", "ふうた", "boy", ["自然・空", "爽やか・知性"]],
+      ["風斗", "ふうと", "boy", ["自然・空", "爽やか・知性"]],
+      ["亮太", "りょうた", "boy", ["爽やか・知性", "飛躍・力強さ"]],
+      ["亮介", "りょうすけ", "boy", ["爽やか・知性", "優しさ・絆"]],
+      ["亮一", "りょういち", "boy", ["爽やか・知性"]],
+      ["俊太", "しゅんた", "boy", ["爽やか・知性", "飛躍・力強さ"]],
+      ["俊介", "しゅんすけ", "boy", ["爽やか・知性", "優しさ・絆"]],
+      ["勇太", "ゆうた", "boy", ["飛躍・力強さ", "優しさ・絆"]],
+      ["勇人", "はやと / ゆうと", "boy", ["飛躍・力強さ", "優しさ・絆"]],
+      ["勇樹", "ゆうき", "boy", ["飛躍・力強さ", "自然・空"]],
+      ["飛翔", "つばさ / ひしょう", "boy", ["飛躍・力強さ", "自然・空"]],
+      ["航太", "こうた", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["航平", "こうへい", "boy", ["自然・空", "優しさ・絆"]],
+      ["航大", "こうだい / こうた", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["航輝", "こうき", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["航一", "こういち", "boy", ["自然・空", "爽やか・知性"]],
+      ["隼人", "はやと", "boy", ["飛躍・力強さ", "爽やか・知性"]],
+      ["隼太", "はやた / しゅんた", "boy", ["飛躍・力強さ", "爽やか・知性"]],
+      ["隼斗", "はやと / しゅんと", "boy", ["飛躍・力強さ", "自然・空"]],
+      ["朔太", "さくた", "boy", ["自然・空", "和風・上品"]],
+      ["朔斗", "さくと", "boy", ["自然・空", "爽やか・知性"]],
+      ["朔人", "さくと", "boy", ["自然・空", "和風・上品"]],
+      ["朔久", "さく", "boy", ["自然・空", "和風・上品"]],
+      ["晃太", "こうた", "boy", ["自然・空", "爽やか・知性"]],
+      ["晃大", "こうだい / あきひろ", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["晃輝", "こうき", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["純平", "じゅんぺい", "boy", ["爽やか・知性", "優しさ・絆"]],
+      ["紘太", "こうた", "boy", ["飛躍・力強さ", "優しさ・絆"]],
+      ["紘大", "こうだい", "boy", ["飛躍・力強さ", "自然・空"]],
+      ["夏樹", "なつき", "boy", ["自然・空", "爽やか・知性"]],
+      ["夏輝", "なつき", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["峻太", "しゅんた", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["悠人", "ゆうと / はると", "boy", ["優しさ・絆", "自然・空"]],
+      ["悠太", "ゆうた / はるた", "boy", ["優しさ・絆", "爽やか・知性"]],
+      ["悠斗", "ゆうと / はると", "boy", ["優しさ・絆", "自然・空"]],
+      ["悠翔", "はると / ゆうと", "boy", ["飛躍・力強さ", "優しさ・絆"]],
+      ["悠晴", "ゆうせい / ゆうはる", "boy", ["自然・空", "優しさ・絆"]],
+      ["悠輝", "ゆうき / はるき", "boy", ["優しさ・絆", "飛躍・力強さ"]],
+      ["悠樹", "ゆうき / はるき", "boy", ["優しさ・絆", "自然・空"]],
+      ["悠大", "ゆうだい / はるた", "boy", ["優しさ・絆", "飛躍・力強さ"]],
+      ["悠生", "ゆうせい / はるき", "boy", ["優しさ・絆", "自然・空"]],
+      ["悠仁", "ゆうと / はると", "boy", ["優しさ・絆", "和風・上品"]],
+      ["健太", "けんた", "boy", ["飛躍・力強さ", "爽やか・知性"]],
+      ["健人", "けんと", "boy", ["飛躍・力強さ", "優しさ・絆"]],
+      ["健斗", "けんと", "boy", ["飛躍・力強さ", "自然・空"]],
+      ["健司", "けんじ", "boy", ["爽やか・知性", "飛躍・力強さ"]],
+      ["健一", "けんいち", "boy", ["爽やか・知性", "和風・上品"]],
+      ["啓太", "けいた", "boy", ["爽やか・知性", "飛躍・力強さ"]],
+      ["啓介", "けいすけ", "boy", ["爽やか・知性", "優しさ・絆"]],
+      ["康太", "こうた", "boy", ["優しさ・絆", "爽やか・知性"]],
+      ["康平", "こうへい", "boy", ["優しさ・絆", "和風・上品"]],
+      ["爽太", "そうた", "boy", ["爽やか・知性", "自然・空"]],
+      ["唯人", "ゆいと", "boy", ["優しさ・絆", "爽やか・知性"]],
+      ["唯斗", "ゆいと", "boy", ["優しさ・絆", "自然・空"]],
+      ["彩人", "あやと / さいと", "boy", ["音楽・彩り", "優しさ・絆"]],
+      ["翔太", "しょうた", "boy", ["飛躍・力強さ", "自然・空"]],
+      ["翔平", "しょうへい", "boy", ["飛躍・力強さ", "優しさ・絆"]],
+      ["翔大", "しょうた / しょうだい", "boy", ["飛躍・力強さ", "自然・空"]],
+      ["翔斗", "しょうと", "boy", ["飛躍・力強さ", "自然・空"]],
+      ["翔人", "しょうと / かけると", "boy", ["飛躍・力強さ", "優しさ・絆"]],
+      ["晴翔", "はると", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["晴斗", "はると", "boy", ["自然・空", "爽やか・知性"]],
+      ["晴人", "はると", "boy", ["自然・空", "優しさ・絆"]],
+      ["晴太", "はるた / せいた", "boy", ["自然・空", "爽やか・知性"]],
+      ["晴輝", "はるき", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["晴樹", "はるき", "boy", ["自然・空", "爽やか・知性"]],
+      ["晴大", "はるた / はるひろ", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["結翔", "ゆいと", "boy", ["優しさ・絆", "飛躍・力強さ"]],
+      ["結斗", "ゆいと", "boy", ["優しさ・絆", "自然・空"]],
+      ["結人", "ゆいと", "boy", ["優しさ・絆", "和風・上品"]],
+      ["智樹", "ともき", "boy", ["爽やか・知性", "自然・空"]],
+      ["智大", "ともひろ", "boy", ["爽やか・知性", "飛躍・力強さ"]],
+      ["景太", "けいた", "boy", ["自然・空", "爽やか・知性"]],
+      ["創太", "そうた", "boy", ["爽やか・知性", "飛躍・力強さ"]],
+      ["雅人", "まさと", "boy", ["和風・上品", "爽やか・知性"]],
+      ["雅樹", "まさき", "boy", ["和風・上品", "自然・空"]],
+      ["凱斗", "かいと / がいと", "boy", ["飛躍・力強さ", "爽やか・知性"]],
+      ["順平", "じゅんぺい", "boy", ["優しさ・絆", "爽やか・知性"]],
+      ["楓太", "ふうた", "boy", ["自然・空", "和風・上品"]],
+      ["楓斗", "ふうと", "boy", ["自然・空", "爽やか・知性"]],
+      ["聖太", "せいた / しょうた", "boy", ["爽やか・知性", "和風・上品"]],
+      ["聖斗", "せいと / しょうと", "boy", ["爽やか・知性", "自然・空"]],
+      ["聖人", "まさと / せいと", "boy", ["爽やか・知性", "優しさ・絆"]],
+      ["煌太", "こうた", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["煌斗", "きらと / こうと", "boy", ["自然・空", "音楽・彩り"]],
+      ["暖人", "はると / だんと", "boy", ["優しさ・絆", "自然・空"]],
+      ["暖斗", "はると / だんと", "boy", ["優しさ・絆", "自然・空"]],
+      ["想太", "そうた", "boy", ["優しさ・絆", "爽やか・知性"]],
+      ["廉太", "れんた", "boy", ["爽やか・知性", "和風・上品"]],
+      ["颯太", "そうた / はやた", "boy", ["自然・空", "爽やか・知性"]],
+      ["颯斗", "はやと / そうと", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["颯人", "はやと / そうと", "boy", ["自然・空", "爽やか・知性"]],
+      ["颯翔", "はやと / そうと", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["颯大", "そうた / はやた", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["颯輝", "さつき / そうき", "boy", ["自然・空", "爽やか・知性"]],
+      ["彰人", "あきと", "boy", ["爽やか・知性", "飛躍・力強さ"]],
+      ["輝翔", "きと / てると", "boy", ["飛躍・力強さ", "自然・空"]],
+      ["輝斗", "きらと / きと", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["慶太", "けいた", "boy", ["優しさ・絆", "和風・上品"]],
+      ["慶人", "けいと", "boy", ["優しさ・絆", "爽やか・知性"]],
+      ["慧太", "けいた", "boy", ["爽やか・知性"]],
+      ["慧斗", "けいと", "boy", ["爽やか・知性", "自然・空"]],
+      ["諒太", "りょうた", "boy", ["優しさ・絆", "爽やか・知性"]],
+      ["龍翔", "りゅうと / りゅうしょう", "boy", ["飛躍・力強さ", "自然・空"]],
+      ["龍太", "りゅうた", "boy", ["飛躍・力強さ", "和風・上品"]],
+      ["龍輝", "りゅうき", "boy", ["飛躍・力強さ", "自然・空"]],
+      ["樹生", "いつき / たつき", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["優太", "ゆうた", "boy", ["優しさ・絆", "爽やか・知性"]],
+      ["優斗", "ゆうと", "boy", ["優しさ・絆", "自然・空"]],
+      ["優人", "ゆうと", "boy", ["優しさ・絆", "和風・上品"]],
+      ["優翔", "ゆうと / ゆうしょう", "boy", ["優しさ・絆", "飛躍・力強さ"]],
+      ["優輝", "ゆうき", "boy", ["優しさ・絆", "爽やか・知性"]],
+      ["優樹", "ゆうき", "boy", ["優しさ・絆", "自然・空"]],
+      ["優大", "ゆうだい / ゆうた", "boy", ["優しさ・絆", "飛躍・力強さ"]],
+      ["駿太", "しゅんた", "boy", ["飛躍・力強さ", "爽やか・知性"]],
+      ["駿斗", "しゅんと / はやと", "boy", ["飛躍・力強さ", "自然・空"]],
+      ["駿介", "しゅんすけ", "boy", ["飛躍・力強さ", "優しさ・絆"]],
+      ["謙太", "けんた", "boy", ["爽やか・知性", "和風・上品"]],
+      ["櫂斗", "かいと", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["曜太", "ようた", "boy", ["自然・空", "爽やか・知性"]],
+
+      // --- 中性（2文字） ---
+      ["一希", "いつき / かずき", "neutral", ["爽やか・知性", "優しさ・絆"]],
+      ["一織", "いおり", "neutral", ["和風・上品", "音楽・彩り"]],
+      ["千晴", "ちはる", "neutral", ["自然・空", "爽やか・知性"]],
+      ["千晃", "ちあき", "neutral", ["自然・空", "爽やか・知性"]],
+      ["日向", "ひなた", "neutral", ["自然・空", "優しさ・絆"]],
+      ["天音", "あまね", "neutral", ["音楽・彩り", "自然・空"]],
+      ["光希", "こうき / みつき", "neutral", ["自然・空", "爽やか・知性"]],
+      ["伊織", "いおり", "neutral", ["和風・上品", "爽やか・知性"]],
+      ["希空", "のあ / きら", "neutral", ["自然・空", "優しさ・絆"]],
+      ["志音", "しおん", "neutral", ["音楽・彩り", "爽やか・知性"]],
+      ["明希", "あき / はるき", "neutral", ["自然・空", "爽やか・知性"]],
+      ["和希", "かずき / わき", "neutral", ["和風・上品", "優しさ・絆"]],
+      ["青空", "そら / あおぞら", "neutral", ["自然・空", "爽やか・知性"]],
+      ["春希", "はるき", "neutral", ["自然・空", "爽やか・知性"]],
+      ["律希", "りつき", "neutral", ["音楽・彩り", "爽やか・知性"]],
+      ["柚希", "ゆずき", "neutral", ["自然・空", "和風・上品"]],
+      ["夏希", "なつき", "neutral", ["自然・空", "爽やか・知性"]],
+      ["純希", "じゅんき", "neutral", ["爽やか・知性", "優しさ・絆"]],
+      ["悠希", "ゆうき / はるき", "neutral", ["優しさ・絆", "爽やか・知性"]],
+      ["晴希", "はるき", "neutral", ["自然・空", "爽やか・知性"]],
+      ["結希", "ゆうき / ゆずき", "neutral", ["優しさ・絆", "爽やか・知性"]],
+      ["朝日", "あさひ", "neutral", ["自然・空", "爽やか・知性"]],
+      ["詩音", "しおん", "neutral", ["音楽・彩り", "和風・上品"]],
+      ["翠音", "すいね / みおん", "neutral", ["音楽・彩り", "自然・空"]],
+      ["優希", "ゆうき", "neutral", ["優しさ・絆", "爽やか・知性"]],
+      ["友希", "ゆうき / ともき", "neutral", ["優しさ・絆", "爽やか・知性"]],
+      ["知希", "ともき / ちき", "neutral", ["爽やか・知性"]],
+
+      // --- 女の子（2文字） ---
+      ["一乃", "いちの / かずの", "girl", ["和風・上品", "優しさ・絆"]],
+      ["一咲", "いちか / いっさ", "girl", ["自然・空", "和風・上品"]],
+      ["一香", "いちか", "girl", ["和風・上品", "音楽・彩り"]],
+      ["一帆", "いちほ / かずほ", "girl", ["自然・空", "爽やか・知性"]],
+      ["千乃", "ちの", "girl", ["和風・上品"]],
+      ["千咲", "ちさ / ちさき", "girl", ["自然・空", "和風・上品"]],
+      ["千夏", "ちなつ", "girl", ["自然・空", "爽やか・知性"]],
+      ["千春", "ちはる", "girl", ["自然・空", "和風・上品"]],
+      ["千紗", "ちさ", "girl", ["和風・上品", "音楽・彩り"]],
+      ["千愛", "ちあ / ちなり", "girl", ["優しさ・絆", "和風・上品"]],
+      ["千織", "ちおり", "girl", ["和風・上品", "音楽・彩り"]],
+      ["千佳", "ちか", "girl", ["和風・上品", "爽やか・知性"]],
+      ["千里", "ちさと", "girl", ["自然・空", "和風・上品"]],
+      ["夕奈", "ゆな / ゆうな", "girl", ["自然・空", "優しさ・絆"]],
+      ["夕月", "ゆづき", "girl", ["自然・空", "和風・上品"]],
+      ["心音", "ここね / みおん", "girl", ["音楽・彩り", "優しさ・絆"]],
+      ["心咲", "みさき / こさき", "girl", ["優しさ・絆", "自然・空"]],
+      ["心愛", "ここあ / みあ", "girl", ["優しさ・絆"]],
+      ["心結", "みゆ / ここゆ", "girl", ["優しさ・絆", "和風・上品"]],
+      ["心春", "こはる", "girl", ["自然・空", "優しさ・絆"]],
+      ["心晴", "こはる", "girl", ["自然・空", "優しさ・絆"]],
+      ["心美", "ここみ", "girl", ["優しさ・絆", "和風・上品"]],
+      ["心彩", "ここあ / みあ", "girl", ["音楽・彩り", "優しさ・絆"]],
+      ["心羽", "ここは / みはね", "girl", ["自然・空", "優しさ・絆"]],
+      ["心乃", "ここの", "girl", ["和風・上品", "優しさ・絆"]],
+      ["月乃", "つきの", "girl", ["自然・空", "和風・上品"]],
+      ["月音", "つきね / るね", "girl", ["自然・空", "音楽・彩り"]],
+      ["日和", "ひより", "girl", ["自然・空", "和風・上品"]],
+      ["日奈", "ひな", "girl", ["自然・空", "優しさ・絆"]],
+      ["日織", "ひおり", "girl", ["自然・空", "和風・上品"]],
+      ["文乃", "ふみの / あやの", "girl", ["和風・上品", "爽やか・知性"]],
+      ["文音", "あやね / ふみね", "girl", ["音楽・彩り", "和風・上品"]],
+      ["文香", "ふみか / あやか", "girl", ["和風・上品", "爽やか・知性"]],
+      ["友美", "ともみ / ゆみ", "girl", ["優しさ・絆", "和風・上品"]],
+      ["友香", "ゆか / ともか", "girl", ["優しさ・絆", "爽やか・知性"]],
+      ["友梨", "ゆり", "girl", ["自然・空", "優しさ・絆"]],
+      ["未羽", "みう / みはね", "girl", ["自然・空", "爽やか・知性"]],
+      ["未希", "みき", "girl", ["爽やか・知性", "優しさ・絆"]],
+      ["未奈", "みな", "girl", ["爽やか・知性", "優しさ・絆"]],
+      ["未央", "みお", "girl", ["和風・上品", "爽やか・知性"]],
+      ["未空", "みく / みそら", "girl", ["自然・空", "爽やか・知性"]],
+      ["由奈", "ゆな", "girl", ["優しさ・絆", "爽やか・知性"]],
+      ["由依", "ゆい", "girl", ["優しさ・絆", "和風・上品"]],
+      ["由美", "ゆみ", "girl", ["和風・上品", "優しさ・絆"]],
+      ["由香", "ゆか", "girl", ["和風・上品", "爽やか・知性"]],
+      ["由佳", "ゆか", "girl", ["和風・上品", "爽やか・知性"]],
+      ["由衣", "ゆい", "girl", ["和風・上品", "優しさ・絆"]],
+      ["可奈", "かな", "girl", ["爽やか・知性", "優しさ・絆"]],
+      ["史織", "しおり", "girl", ["和風・上品", "爽やか・知性"]],
+      ["令奈", "れいな / れな", "girl", ["和風・上品", "爽やか・知性"]],
+      ["光里", "ひかり / みさと", "girl", ["自然・空", "優しさ・絆"]],
+      ["衣織", "いおり", "girl", ["和風・上品", "音楽・彩り"]],
+      ["衣梨", "えり", "girl", ["自然・空", "和風・上品"]],
+      ["羽音", "はね / おとは", "girl", ["音楽・彩り", "自然・空"]],
+      ["羽奈", "はな", "girl", ["自然・空", "優しさ・絆"]],
+      ["羽衣", "うい / はごろも", "girl", ["和風・上品", "自然・空"]],
+      ["帆夏", "ほのか / ほなつ", "girl", ["自然・空", "爽やか・知性"]],
+      ["帆香", "ほのか", "girl", ["自然・空", "和風・上品"]],
+      ["朱音", "あかね", "girl", ["音楽・彩り", "和風・上品"]],
+      ["朱里", "あかり / しゅり", "girl", ["音楽・彩り", "和風・上品"]],
+      ["朱梨", "あかり / しゅり", "girl", ["音楽・彩り", "自然・空"]],
+      ["妃奈", "ひな", "girl", ["和風・上品", "優しさ・絆"]],
+      ["安奈", "あんな", "girl", ["優しさ・絆", "和風・上品"]],
+      ["杏奈", "あんな", "girl", ["自然・空", "優しさ・絆"]],
+      ["杏樹", "あんじゅ", "girl", ["自然・空", "和風・上品"]],
+      ["杏里", "あんり", "girl", ["自然・空", "優しさ・絆"]],
+      ["杏梨", "あんり", "girl", ["自然・空", "爽やか・知性"]],
+      ["杏香", "きょうか / あんか", "girl", ["自然・空", "和風・上品"]],
+      ["希美", "のぞみ", "girl", ["優しさ・絆", "爽やか・知性"]],
+      ["希帆", "きほ / のぞほ", "girl", ["自然・空", "爽やか・知性"]],
+      ["希咲", "きさき / のざき", "girl", ["自然・空", "爽やか・知性"]],
+      ["希乃", "きの", "girl", ["和風・上品", "爽やか・知性"]],
+      ["里奈", "りな", "girl", ["優しさ・絆", "爽やか・知性"]],
+      ["里咲", "りさ / りさき", "girl", ["自然・空", "優しさ・絆"]],
+      ["里美", "さとみ / りみ", "girl", ["和風・上品", "優しさ・絆"]],
+      ["里紗", "りさ", "girl", ["和風・上品", "音楽・彩り"]],
+      ["里帆", "りほ", "girl", ["自然・空", "爽やか・知性"]],
+      ["志帆", "しほ", "girl", ["自然・空", "爽やか・知性"]],
+      ["志織", "しおり", "girl", ["和風・上品", "爽やか・知性"]],
+      ["志乃", "しの", "girl", ["和風・上品"]],
+      ["伶奈", "れいな / れな", "girl", ["音楽・彩り", "爽やか・知性"]],
+      ["明里", "あかり", "girl", ["自然・空", "優しさ・絆"]],
+      ["明梨", "あかり", "girl", ["自然・空", "爽やか・知性"]],
+      ["明音", "あかね", "girl", ["音楽・彩り", "自然・空"]],
+      ["明美", "あけみ / めいみ", "girl", ["自然・空", "和風・上品"]],
+      ["明奈", "あきな / めいな", "girl", ["自然・空", "爽やか・知性"]],
+      ["和奏", "わかな", "girl", ["音楽・彩り", "和風・上品"]],
+      ["和香", "わか / のどか", "girl", ["和風・上品", "優しさ・絆"]],
+      ["和音", "かずね / わおん", "girl", ["音楽・彩り", "和風・上品"]],
+      ["和佳", "わか / のどか", "girl", ["和風・上品", "優しさ・絆"]],
+      ["依咲", "いさき / えさき", "girl", ["自然・空", "和風・上品"]],
+      ["依奈", "えな / いな", "girl", ["優しさ・絆", "爽やか・知性"]],
+      ["依音", "いおん / えね", "girl", ["音楽・彩り", "優しさ・絆"]],
+      ["奈美", "なみ", "girl", ["和風・上品", "優しさ・絆"]],
+      ["奈央", "なお", "girl", ["爽やか・知性", "優しさ・絆"]],
+      ["奈月", "なつき", "girl", ["自然・空", "和風・上品"]],
+      ["奈帆", "なほ", "girl", ["自然・空", "爽やか・知性"]],
+      ["佳奈", "かな", "girl", ["和風・上品", "爽やか・知性"]],
+      ["佳乃", "かの / よしの", "girl", ["和風・上品"]],
+      ["佳音", "かのん", "girl", ["音楽・彩り", "和風・上品"]],
+      ["佳織", "かおり", "girl", ["和風・上品", "音楽・彩り"]],
+      ["季美", "きみ", "girl", ["自然・空", "和風・上品"]],
+      ["知佳", "ちか / ともか", "girl", ["爽やか・知性", "和風・上品"]],
+      ["知香", "ちか / ともか", "girl", ["爽やか・知性", "和風・上品"]],
+      ["幸奈", "ゆきな / さちな", "girl", ["優しさ・絆", "和風・上品"]],
+      ["采音", "ことね / あやね", "girl", ["音楽・彩り", "和風・上品"]],
+      ["采奈", "あやな / ことな", "girl", ["音楽・彩り", "和風・上品"]],
+      ["美咲", "みさき", "girl", ["自然・空", "和風・上品"]],
+      ["美月", "みづき", "girl", ["自然・空", "和風・上品"]],
+      ["美羽", "みう / みはね", "girl", ["自然・空", "爽やか・知性"]],
+      ["美結", "みゆ", "girl", ["優しさ・絆", "和風・上品"]],
+      ["美優", "みゆ / みゆう", "girl", ["優しさ・絆", "和風・上品"]],
+      ["美音", "みお / みおん", "girl", ["音楽・彩り", "優しさ・絆"]],
+      ["美空", "みく / みそら", "girl", ["自然・空", "爽やか・知性"]],
+      ["美希", "みき", "girl", ["爽やか・知性", "優しさ・絆"]],
+      ["美春", "みはる", "girl", ["自然・空", "優しさ・絆"]],
+      ["美晴", "みはる", "girl", ["自然・空", "爽やか・知性"]],
+      ["美愛", "みあ / みあい", "girl", ["優しさ・絆"]],
+      ["美香", "みか", "girl", ["和風・上品", "音楽・彩り"]],
+      ["美奈", "みな", "girl", ["和風・上品", "爽やか・知性"]],
+      ["美里", "みさと", "girl", ["和風・上品", "優しさ・絆"]],
+      ["美紗", "みさ", "girl", ["和風・上品", "音楽・彩り"]],
+      ["美織", "みおり", "girl", ["和風・上品", "音楽・彩り"]],
+      ["美鈴", "みすず", "girl", ["音楽・彩り", "和風・上品"]],
+      ["音羽", "おとは", "girl", ["音楽・彩り", "自然・空"]],
+      ["音乃", "おとの", "girl", ["音楽・彩り", "和風・上品"]],
+      ["音彩", "ねいろ / おとあ", "girl", ["音楽・彩り"]],
+      ["春香", "はるか", "girl", ["自然・空", "和風・上品"]],
+      ["春奈", "はるな", "girl", ["自然・空", "優しさ・絆"]],
+      ["春咲", "はるさ / はるき", "girl", ["自然・空", "優しさ・絆"]],
+      ["春音", "はるね", "girl", ["自然・空", "音楽・彩り"]],
+      ["春乃", "はるの", "girl", ["自然・空", "和風・上品"]],
+      ["秋音", "あきね", "girl", ["自然・空", "音楽・彩り"]],
+      ["秋乃", "あきの", "girl", ["自然・空", "和風・上品"]],
+      ["星奈", "せいな / ほしな", "girl", ["自然・空", "音楽・彩り"]],
+      ["星音", "ほしね / せおん", "girl", ["自然・空", "音楽・彩り"]],
+      ["星愛", "せいあ / せいら", "girl", ["自然・空", "優しさ・絆"]],
+      ["咲良", "さくら / さら", "girl", ["自然・空", "和風・上品"]],
+      ["咲希", "さき", "girl", ["自然・空", "爽やか・知性"]],
+      ["咲奈", "さな / さきな", "girl", ["自然・空", "優しさ・絆"]],
+      ["咲愛", "さあ / えま", "girl", ["優しさ・絆", "自然・空"]],
+      ["咲月", "さつき", "girl", ["自然・空", "和風・上品"]],
+      ["咲羽", "さわ / さくは", "girl", ["自然・空", "爽やか・知性"]],
+      ["咲音", "さきね / さおん", "girl", ["自然・空", "音楽・彩り"]],
+      ["咲乃", "さくの / さの", "girl", ["自然・空", "和風・上品"]],
+      ["咲結", "さゆ", "girl", ["自然・空", "優しさ・絆"]],
+      ["奏音", "かのん / かなね", "girl", ["音楽・彩り", "和風・上品"]],
+      ["奏羽", "かなは", "girl", ["音楽・彩り", "自然・空"]],
+      ["奏乃", "かなの", "girl", ["音楽・彩り", "和風・上品"]],
+      ["柚月", "ゆづき", "girl", ["自然・空", "和風・上品"]],
+      ["柚奈", "ゆずな / ゆな", "girl", ["自然・空", "優しさ・絆"]],
+      ["柚羽", "ゆずは", "girl", ["自然・空", "爽やか・知性"]],
+      ["柚音", "ゆずね", "girl", ["自然・空", "音楽・彩り"]],
+      ["柚乃", "ゆずの", "girl", ["自然・空", "和風・上品"]],
+      ["柚香", "ゆずか / ゆか", "girl", ["自然・空", "和風・上品"]],
+      ["風香", "ふうか", "girl", ["自然・空", "爽やか・知性"]],
+      ["風音", "かのん / かざね", "girl", ["自然・空", "音楽・彩り"]],
+      ["香織", "かおり", "girl", ["和風・上品", "音楽・彩り"]],
+      ["香奈", "かな", "girl", ["和風・上品", "優しさ・絆"]],
+      ["香音", "かのん", "girl", ["音楽・彩り", "和風・上品"]],
+      ["紅音", "あかね", "girl", ["音楽・彩り", "和風・上品"]],
+      ["紗奈", "さな", "girl", ["和風・上品", "優しさ・絆"]],
+      ["紗希", "さき", "girl", ["和風・上品", "爽やか・知性"]],
+      ["紗月", "さつき", "girl", ["自然・空", "和風・上品"]],
+      ["紗羽", "さわ", "girl", ["自然・空", "和風・上品"]],
+      ["紗音", "さね / すずね", "girl", ["音楽・彩り", "和風・上品"]],
+      ["紗良", "さら", "girl", ["和風・上品", "爽やか・知性"]],
+      ["紗季", "さき", "girl", ["自然・空", "和風・上品"]],
+      ["紗彩", "さあや / さや", "girl", ["音楽・彩り", "和風・上品"]],
+      ["紗綾", "さあや / さや", "girl", ["和風・上品", "音楽・彩り"]],
+      ["紗優", "さゆ", "girl", ["優しさ・絆", "和風・上品"]],
+      ["紗織", "さおり", "girl", ["和風・上品", "音楽・彩り"]],
+      ["紗乃", "さの / さやの", "girl", ["和風・上品"]],
+      ["夏美", "なつみ", "girl", ["自然・空", "爽やか・知性"]],
+      ["夏帆", "かほ / なつほ", "girl", ["自然・空", "爽やか・知性"]],
+      ["夏奈", "かな / なつな", "girl", ["自然・空", "優しさ・絆"]],
+      ["夏音", "かのん / なつね", "girl", ["自然・空", "音楽・彩り"]],
+      ["夏月", "なつき", "girl", ["自然・空", "和風・上品"]],
+      ["桃香", "ももか", "girl", ["自然・空", "和風・上品"]],
+      ["桃奈", "ももな", "girl", ["自然・空", "優しさ・絆"]],
+      ["桃音", "ももね", "girl", ["自然・空", "音楽・彩り"]],
+      ["桃羽", "ももは", "girl", ["自然・空", "優しさ・絆"]],
+      ["桃乃", "ももの", "girl", ["自然・空", "和風・上品"]],
+      ["笑美", "えみ", "girl", ["優しさ・絆", "爽やか・知性"]],
+      ["笑奈", "えな / えみな", "girl", ["優しさ・絆"]],
+      ["紡希", "つむぎ", "girl", ["優しさ・絆", "和風・上品"]],
+      ["彩乃", "あやの", "girl", ["音楽・彩り", "和風・上品"]],
+      ["彩音", "あやね", "girl", ["音楽・彩り", "和風・上品"]],
+      ["彩香", "あやか / さやか", "girl", ["音楽・彩り", "和風・上品"]],
+      ["彩奈", "あやな / さな", "girl", ["音楽・彩り", "優しさ・絆"]],
+      ["彩美", "あやみ", "girl", ["音楽・彩り", "和風・上品"]],
+      ["彩羽", "いろは / あやは", "girl", ["音楽・彩り", "自然・空"]],
+      ["彩愛", "あやめ / あやな", "girl", ["音楽・彩り", "優しさ・絆"]],
+      ["彩希", "さき / あやき", "girl", ["音楽・彩り", "爽やか・知性"]],
+      ["彩結", "あゆ / さゆ", "girl", ["音楽・彩り", "優しさ・絆"]],
+      ["彩月", "さつき / あやつき", "girl", ["音楽・彩り", "自然・空"]],
+      ["唯奈", "ゆいな / ゆな", "girl", ["優しさ・絆", "爽やか・知性"]],
+      ["唯愛", "ゆあ / いちか", "girl", ["優しさ・絆"]],
+      ["唯月", "ゆづき / いづき", "girl", ["自然・空", "和風・上品"]],
+      ["唯音", "ゆいね / いおん", "girl", ["音楽・彩り", "優しさ・絆"]],
+      ["唯香", "ゆいか", "girl", ["和風・上品", "優しさ・絆"]],
+      ["悠奈", "ゆうな / はるな", "girl", ["優しさ・絆", "自然・空"]],
+      ["悠月", "ゆづき", "girl", ["自然・空", "優しさ・絆"]],
+      ["悠愛", "ゆあ / ゆうあ", "girl", ["優しさ・絆"]],
+      ["悠乃", "ゆうの / はるの", "girl", ["優しさ・絆", "和風・上品"]],
+      ["紬希", "つむぎ", "girl", ["和風・上品", "優しさ・絆"]],
+      ["梨奈", "りな", "girl", ["自然・空", "爽やか・知性"]],
+      ["梨咲", "りさ / りさき", "girl", ["自然・空", "優しさ・絆"]],
+      ["梨音", "りおん / りね", "girl", ["自然・空", "音楽・彩り"]],
+      ["梨香", "りか", "girl", ["自然・空", "和風・上品"]],
+      ["梨乃", "りの", "girl", ["自然・空", "和風・上品"]],
+      ["梨紗", "りさ", "girl", ["自然・空", "和風・上品"]],
+      ["雪乃", "ゆきの", "girl", ["自然・空", "和風・上品"]],
+      ["雪音", "ゆきね", "girl", ["自然・空", "音楽・彩り"]],
+      ["望愛", "のあ", "girl", ["優しさ・絆", "爽やか・知性"]],
+      ["望美", "のぞみ", "girl", ["優しさ・絆", "爽やか・知性"]],
+      ["望結", "みゆ", "girl", ["優しさ・絆", "和風・上品"]],
+      ["麻衣", "まい", "girl", ["和風・上品", "優しさ・絆"]],
+      ["麻美", "まみ / あさみ", "girl", ["和風・上品", "自然・空"]],
+      ["結衣", "ゆい", "girl", ["優しさ・絆", "和風・上品"]],
+      ["結愛", "ゆあ / ゆいな", "girl", ["優しさ・絆"]],
+      ["結月", "ゆづき", "girl", ["自然・空", "優しさ・絆"]],
+      ["結奈", "ゆいな / ゆな", "girl", ["優しさ・絆", "爽やか・知性"]],
+      ["結咲", "ゆさ / ゆいさ", "girl", ["優しさ・絆", "自然・空"]],
+      ["結音", "ゆいね / ゆね", "girl", ["優しさ・絆", "音楽・彩り"]],
+      ["結羽", "ゆは / ゆうは", "girl", ["優しさ・絆", "自然・空"]],
+      ["結乃", "ゆいの / ゆの", "girl", ["優しさ・絆", "和風・上品"]],
+      ["結香", "ゆいか / ゆか", "girl", ["優しさ・絆", "和風・上品"]],
+      ["結美", "ゆみ", "girl", ["優しさ・絆", "和風・上品"]],
+      ["結彩", "ゆあ / ゆいあ", "girl", ["優しさ・絆", "音楽・彩り"]],
+      ["晴香", "はるか", "girl", ["自然・空", "爽やか・知性"]],
+      ["晴奈", "はるな", "girl", ["自然・空", "爽やか・知性"]],
+      ["晴音", "はるね", "girl", ["自然・空", "音楽・彩り"]],
+      ["晴乃", "はるの", "girl", ["自然・空", "和風・上品"]],
+      ["絢音", "あやね", "girl", ["音楽・彩り", "和風・上品"]],
+      ["絢奈", "あやな", "girl", ["音楽・彩り", "和風・上品"]],
+      ["絢香", "あやか", "girl", ["音楽・彩り", "和風・上品"]],
+      ["絢乃", "あやの", "girl", ["音楽・彩り", "和風・上品"]],
+      ["紫音", "しおん", "girl", ["音楽・彩り", "和風・上品"]],
+      ["紫乃", "しの", "girl", ["和風・上品", "音楽・彩り"]],
+      ["智美", "ともみ", "girl", ["爽やか・知性", "優しさ・絆"]],
+      ["雅美", "まさみ / みやみ", "girl", ["和風・上品"]],
+      ["愛美", "まなみ / あいみ", "girl", ["優しさ・絆", "和風・上品"]],
+      ["愛奈", "あいな / まな", "girl", ["優しさ・絆"]],
+      ["愛咲", "あいさ / めいさ", "girl", ["優しさ・絆", "自然・空"]],
+      ["愛音", "あいね / あのん", "girl", ["優しさ・絆", "音楽・彩り"]],
+      ["愛乃", "あいの / まの", "girl", ["優しさ・絆", "和風・上品"]],
+      ["愛梨", "あいり", "girl", ["優しさ・絆", "自然・空"]],
+      ["愛里", "あいり", "girl", ["優しさ・絆", "和風・上品"]],
+      ["愛結", "あゆ / あいゆ", "girl", ["優しさ・絆"]],
+      ["愛紗", "あいさ / まなさ", "girl", ["優しさ・絆", "和風・上品"]],
+      ["愛希", "あき / あいき", "girl", ["優しさ・絆", "爽やか・知性"]],
+      ["愛香", "あいか / まなか", "girl", ["優しさ・絆", "和風・上品"]],
+      ["詩織", "しおり", "girl", ["音楽・彩り", "和風・上品"]],
+      ["詩乃", "うたの / しの", "girl", ["音楽・彩り", "和風・上品"]],
+      ["詩奈", "うたな / しな", "girl", ["音楽・彩り", "優しさ・絆"]],
+      ["詩羽", "うたは", "girl", ["音楽・彩り", "自然・空"]],
+      ["楓香", "ふうか", "girl", ["自然・空", "和風・上品"]],
+      ["楓奈", "ふうな / かえな", "girl", ["自然・空", "和風・上品"]],
+      ["楓音", "かえね / ふうね", "girl", ["自然・空", "音楽・彩り"]],
+      ["鈴音", "すずね / りんね", "girl", ["音楽・彩り", "和風・上品"]],
+      ["鈴奈", "すずな / れな", "girl", ["音楽・彩り", "和風・上品"]],
+      ["鈴乃", "すずの", "girl", ["音楽・彩り", "和風・上品"]],
+      ["鈴香", "すずか / りんか", "girl", ["音楽・彩り", "和風・上品"]],
+      ["聖奈", "せいな / せな", "girl", ["爽やか・知性", "和風・上品"]],
+      ["暖乃", "のの / はるの", "girl", ["優しさ・絆", "自然・空"]],
+      ["綾乃", "あやの", "girl", ["和風・上品", "音楽・彩り"]],
+      ["綾音", "あやね", "girl", ["音楽・彩り", "和風・上品"]],
+      ["綾香", "あやか", "girl", ["和風・上品", "音楽・彩り"]],
+      ["綾奈", "あやな", "girl", ["和風・上品", "音楽・彩り"]],
+      ["綺音", "あやね / きね", "girl", ["音楽・彩り", "和風・上品"]],
+      ["綺奈", "きな / あやな", "girl", ["音楽・彩り", "和風・上品"]],
+      ["歌音", "かのん / うたね", "girl", ["音楽・彩り"]],
+      ["歌乃", "うたの / かの", "girl", ["音楽・彩り", "和風・上品"]],
+      ["樹里", "じゅり", "girl", ["自然・空", "和風・上品"]],
+      ["優奈", "ゆうな / ゆな", "girl", ["優しさ・絆", "爽やか・知性"]],
+      ["優愛", "ゆあ / ゆうあ", "girl", ["優しさ・絆"]],
+      ["優月", "ゆづき", "girl", ["自然・空", "優しさ・絆"]],
+      ["優衣", "ゆい", "girl", ["優しさ・絆", "和風・上品"]],
+      ["優咲", "ゆさ / ゆうさ", "girl", ["優しさ・絆", "自然・空"]],
+      ["優音", "ゆね / ゆうね", "girl", ["優しさ・絆", "音楽・彩り"]],
+      ["優乃", "ゆうの / ゆの", "girl", ["優しさ・絆", "和風・上品"]],
+      ["優香", "ゆうか / ゆか", "girl", ["優しさ・絆", "和風・上品"]],
+      ["優美", "ゆみ / ゆうみ", "girl", ["優しさ・絆", "和風・上品"]],
+      ["優梨", "ゆり", "girl", ["優しさ・絆", "自然・空"]],
+      ["優里", "ゆり", "girl", ["優しさ・絆", "和風・上品"]],
+      ["優羽", "ゆうは / ゆは", "girl", ["優しさ・絆", "自然・空"]],
+      ["優結", "ゆゆ / ゆうゆ", "girl", ["優しさ・絆", "和風・上品"]],
+      ["雛乃", "ひなの", "girl", ["和風・上品", "優しさ・絆"]],
+      ["雛奈", "ひなな / ひな", "girl", ["和風・上品", "優しさ・絆"]],
+      ["雛音", "ひなね", "girl", ["和風・上品", "音楽・彩り"]],
+
+      // --- 3文字名（女の子） ---
+      ["帆乃香", "ほのか", "girl", ["自然・空", "和風・上品"]],
+      ["帆乃夏", "ほのか", "girl", ["自然・空", "爽やか・知性"]],
+      ["帆乃佳", "ほのか", "girl", ["自然・空", "和風・上品"]],
+      ["心乃香", "このか", "girl", ["優しさ・絆", "和風・上品"]],
+      ["心乃愛", "このあ", "girl", ["優しさ・絆"]],
+      ["咲乃香", "さのか", "girl", ["自然・空", "和風・上品"]],
+      ["咲希奈", "さきな", "girl", ["自然・空", "爽やか・知性"]],
+      ["柚乃香", "ゆのか", "girl", ["自然・空", "和風・上品"]],
+      ["柚希奈", "ゆきな", "girl", ["自然・空", "爽やか・知性"]],
+      ["結乃香", "ゆのか", "girl", ["優しさ・絆", "和風・上品"]],
+      ["結衣奈", "ゆいな", "girl", ["優しさ・絆", "和風・上品"]],
+      ["結希奈", "ゆきな", "girl", ["優しさ・絆", "爽やか・知性"]],
+      ["美乃里", "みのり", "girl", ["和風・上品", "自然・空"]],
+      ["美乃梨", "みのり", "girl", ["自然・空", "和風・上品"]],
+      ["美咲希", "みさき", "girl", ["自然・空", "爽やか・知性"]],
+      ["美優奈", "みゆな", "girl", ["優しさ・絆", "和風・上品"]],
+      ["美由紀", "みゆき", "girl", ["和風・上品", "爽やか・知性"]],
+      ["美紗希", "みさき", "girl", ["和風・上品", "音楽・彩り"]],
+      ["彩乃香", "あのか / さのか", "girl", ["音楽・彩り", "和風・上品"]],
+      ["彩希奈", "さきな / あきな", "girl", ["音楽・彩り", "爽やか・知性"]],
+      ["優乃香", "ゆのか", "girl", ["優しさ・絆", "和風・上品"]],
+      ["優衣奈", "ゆいな", "girl", ["優しさ・絆", "和風・上品"]],
+      ["優希奈", "ゆきな", "girl", ["優しさ・絆", "爽やか・知性"]],
+      ["優美香", "ゆみか", "girl", ["優しさ・絆", "和風・上品"]],
+      ["優里奈", "ゆりな", "girl", ["優しさ・絆", "和風・上品"]],
+      ["優梨奈", "ゆりな", "girl", ["優しさ・絆", "自然・空"]],
+      ["紗希奈", "さきな", "girl", ["和風・上品", "爽やか・知性"]],
+      ["紗衣奈", "さえな / さいな", "girl", ["和風・上品", "優しさ・絆"]],
+      ["紗乃香", "さのか", "girl", ["和風・上品", "音楽・彩り"]],
+      ["紗優里", "さゆり", "girl", ["和風・上品", "優しさ・絆"]],
+      ["紗友里", "さゆり", "girl", ["優しさ・絆", "和風・上品"]],
+      ["愛乃香", "あのか", "girl", ["優しさ・絆", "和風・上品"]],
+      ["愛里紗", "ありさ", "girl", ["優しさ・絆", "和風・上品"]],
+      ["愛梨紗", "ありさ", "girl", ["優しさ・絆", "自然・空"]],
+      ["愛由美", "あゆみ", "girl", ["優しさ・絆", "和風・上品"]],
+      ["詩乃香", "しのか", "girl", ["音楽・彩り", "和風・上品"]],
+      ["希乃香", "きのか", "girl", ["爽やか・知性", "和風・上品"]],
+      ["杏乃香", "あのか", "girl", ["自然・空", "和風・上品"]],
+      ["明里紗", "ありさ", "girl", ["自然・空", "和風・上品"]],
+      ["和乃香", "わのか", "girl", ["和風・上品", "優しさ・絆"]],
+      ["奈乃香", "なのか", "girl", ["和風・上品", "優しさ・絆"]],
+      ["佳乃香", "かのか", "girl", ["和風・上品", "爽やか・知性"]],
+      ["佳奈美", "かなみ", "girl", ["和風・上品", "優しさ・絆"]],
+      ["春乃香", "はるのか", "girl", ["自然・空", "和風・上品"]],
+      ["桃乃香", "もものか", "girl", ["自然・空", "和風・上品"]],
+      ["千奈美", "ちなみ", "girl", ["和風・上品", "優しさ・絆"]],
+      ["千紗希", "ちさき", "girl", ["和風・上品", "音楽・彩り"]],
+      ["由希奈", "ゆきな", "girl", ["爽やか・知性", "優しさ・絆"]],
+      ["由美香", "ゆみか", "girl", ["和風・上品", "優しさ・絆"]],
+      ["由里奈", "ゆりな", "girl", ["和風・上品", "優しさ・絆"]],
+      ["麻衣子", "まいこ", "girl", ["和風・上品"]],
+      ["麻里奈", "まりな", "girl", ["和風・上品", "爽やか・知性"]],
+      ["麻由美", "まゆみ", "girl", ["和風・上品", "優しさ・絆"]],
+      ["日奈子", "ひなこ", "girl", ["自然・空", "和風・上品"]],
+      ["日向子", "ひなこ", "girl", ["自然・空", "優しさ・絆"]],
+      ["依里奈", "えりな", "girl", ["優しさ・絆", "和風・上品"]],
+
+      // --- 3文字名（男の子・中性） ---
+      ["悠太一", "ゆうたいち", "boy", ["優しさ・絆", "飛躍・力強さ"]],
+      ["翔太一", "しょうたいち", "boy", ["飛躍・力強さ", "自然・空"]],
+      ["晴太一", "はるたいち", "boy", ["自然・空", "爽やか・知性"]],
+      ["颯太一", "そうたいち", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["優太一", "ゆうたいち", "boy", ["優しさ・絆", "爽やか・知性"]],
+      ["健太一", "けんたいち", "boy", ["飛躍・力強さ", "爽やか・知性"]],
+      ["航太一", "こうたいち", "boy", ["自然・空", "飛躍・力強さ"]],
+      ["悠希人", "ゆきと", "boy", ["優しさ・絆", "爽やか・知性"]],
+      ["優希人", "ゆきと", "boy", ["優しさ・絆", "爽やか・知性"]],
+      ["明希人", "あきと", "boy", ["自然・空", "爽やか・知性"]],
+      ["和希人", "かずきと / わきと", "boy", ["和風・上品", "優しさ・絆"]],
+      ["春希人", "はるきと", "boy", ["自然・空", "優しさ・絆"]],
+      ["晴希人", "はるきと", "boy", ["自然・空", "爽やか・知性"]],
+      ["悠希斗", "ゆきと", "boy", ["優しさ・絆", "自然・空"]],
+      ["優希斗", "ゆきと", "boy", ["優しさ・絆", "自然・空"]],
+      ["明希斗", "あきと", "boy", ["自然・空", "爽やか・知性"]],
+      ["律希斗", "りきと", "boy", ["音楽・彩り", "爽やか・知性"]],
+      ["悠生斗", "ゆうきと", "boy", ["優しさ・絆", "自然・空"]],
+      ["健大介", "けんだいすけ", "boy", ["飛躍・力強さ", "優しさ・絆"]],
+      ["龍太一", "りゅうたいち", "boy", ["飛躍・力強さ", "和風・上品"]],
+      ["千春希", "ちはるき", "neutral", ["自然・空", "和風・上品"]]
+    ];
+
+    /* =========================================================================
+     * 3. 内部インデックス構築（全漢字をKANJI_DATAから自動検証＆画数算出）
+     * ========================================================================= */
+    const KANJI_MAP = new Map();
+    const KANJI_BY_STROKE = new Map();
+
+    for (const [char, strokes, reading, meaning] of KANJI_DATA) {
+      const item = { char, strokes, reading, meaning };
+      KANJI_MAP.set(char, item);
+      if (!KANJI_BY_STROKE.has(strokes)) KANJI_BY_STROKE.set(strokes, []);
+      KANJI_BY_STROKE.get(strokes).push(item);
+    }
+
+    const NAMES = NAME_DATA.map(([name, kana, gender, tags]) => {
+      const chars = Array.from(name);
+      const kanjiObjs = chars.map(c => KANJI_MAP.get(c));
+      if (kanjiObjs.some(k => !k)) return null; // 未登録漢字を安全に除外
+      const strokes = kanjiObjs.map(k => k.strokes);
+      const total = strokes.reduce((a, b) => a + b, 0);
+      return { name, kana, gender, tags, chars, kanjiObjs, strokes, total };
+    }).filter(Boolean);
+
+    /* =========================================================================
+     * 4. 状態管理・お気に入り永続化
+     * ========================================================================= */
+    const FAV_KEY = "strict_kanji_naming_favorites_v1";
+    let favorites = loadFavorites();
+    let currentGender = "all";
+    let currentTag = "all";
+    let batchGender = "all";
+    let paletteSelection = [null, null, null];
+
+    function loadFavorites() {
+      try {
+        const raw = localStorage.getItem(FAV_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+    function saveFavorites() {
+      try {
+        localStorage.setItem(FAV_KEY, JSON.stringify(favorites));
+      } catch {}
+      updateFavBadge();
+    }
+    function updateFavBadge() {
+      document.getElementById("favCountPill").textContent = favorites.length;
+    }
+    function isFav(name) {
+      return favorites.some(f => f.name === name);
+    }
+    function toggleFavorite(entry) {
+      const idx = favorites.findIndex(f => f.name === entry.name);
+      if (idx >= 0) {
+        favorites.splice(idx, 1);
+        showToast(`「${entry.name}」をお気に入りから削除しました`);
+      } else {
+        favorites.unshift({
+          name: entry.name,
+          kana: entry.kana || "",
+          gender: entry.gender || "neutral",
+          strokes: entry.strokes,
+          total: entry.total,
+          memo: "",
+          createdAt: new Date().toISOString()
+        });
+        showToast(`「${entry.name}」をお気に入りに保存しました`);
+      }
+      saveFavorites();
+      renderSearchResults();
+      renderFavorites();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function genderLabel(g) {
+      if (g === "boy") return { text: "男の子", cls: "badge-boy" };
+      if (g === "girl") return { text: "女の子", cls: "badge-girl" };
+      return { text: "中性", cls: "badge-neutral" };
+    }
+
+    /* =========================================================================
+     * 5. 検索ロジック＆描画
+     * ========================================================================= */
+    function getStrokeInputs() {
+      const parse = id => {
+        const v = document.getElementById(id).value.trim();
+        if (!v) return null;
+        const n = parseInt(v, 10);
+        return Number.isFinite(n) && n >= 1 && n <= 18 ? n : null;
+      };
+      return [parse("s1"), parse("s2"), parse("s3")];
+    }
+
+    function filterNames(strokesArr, gender, tag) {
+      const [s1, s2, s3] = strokesArr;
+      const isThreeCharMode = s3 !== null;
+      const hasAnyStroke = s1 !== null || s2 !== null || s3 !== null;
+
+      return NAMES.filter(item => {
+        // 性別
+        if (gender !== "all") {
+          if (gender === "boy" && item.gender === "girl") return false;
+          if (gender === "girl" && item.gender === "boy") return false;
+          if (gender === "neutral" && item.gender !== "neutral") return false;
+        }
+        // タグ
+        if (tag !== "all" && !item.tags.includes(tag)) return false;
+
+        // 画数照合
+        if (!hasAnyStroke) return true;
+        if (isThreeCharMode) {
+          if (item.strokes.length !== 3) return false;
+          if (s1 !== null && item.strokes[0] !== s1) return false;
+          if (s2 !== null && item.strokes[1] !== s2) return false;
+          if (item.strokes[2] !== s3) return false;
+          return true;
+        } else {
+          // 3文字目が空欄のときは2文字名を優先表示（両方空欄でない限り）
+          if (s1 !== null && s2 !== null) {
+            return item.strokes.length === 2 && item.strokes[0] === s1 && item.strokes[1] === s2;
+          }
+          if (s1 !== null && item.strokes[0] !== s1) return false;
+          if (s2 !== null && item.strokes[1] !== s2) return false;
+          return true;
+        }
+      });
+    }
+
+    function createNameCardHtml(item) {
+      const g = genderLabel(item.gender);
+      const saved = isFav(item.name);
+      const breakdown = item.kanjiObjs
+        .map(k => `<div><strong>${escapeHtml(k.char)}</strong>（${k.strokes}画）：${escapeHtml(k.meaning)}</div>`)
+        .join("");
+      const tagsHtml = (item.tags || [])
+        .map(t => `<span class="badge badge-tag">${escapeHtml(t)}</span>`)
+        .join("");
+
+      return `
+        <article class="name-card">
+          <div class="name-top">
+            <div class="name-main">
+              <span class="name-kanji">${escapeHtml(item.name)}</span>
+              <span class="name-kana">${escapeHtml(item.kana)}</span>
+            </div>
+            <button type="button" class="fav-toggle ${saved ? "saved" : ""}" data-fav-name="${escapeHtml(item.name)}">
+              ${saved ? "★ 保存済" : "☆ 保存"}
+            </button>
+          </div>
+          <div class="badge-row">
+            <span class="badge ${g.cls}">${g.text}</span>
+            <span class="badge badge-stroke">${item.strokes.join("＋")}＝${item.total}画</span>
+            ${tagsHtml}
+          </div>
+          <div class="kanji-breakdown">${breakdown}</div>
+        </article>
+      `;
+    }
+
+    function renderSearchResults() {
+      const strokesArr = getStrokeInputs();
+      const [s1, s2, s3] = strokesArr;
+      const matches = filterNames(strokesArr, currentGender, currentTag);
+
+      document.getElementById("resultCountText").textContent = `${matches.length}件`;
+
+      const condParts = [];
+      if (s1 !== null) condParts.push(`1文字目:${s1}画`);
+      if (s2 !== null) condParts.push(`2文字目:${s2}画`);
+      if (s3 !== null) condParts.push(`3文字目:${s3}画`);
+      const totalEntered = (s1 || 0) + (s2 || 0) + (s3 || 0);
+      const condText = condParts.length
+        ? `条件：<span class="summary-strong">${condParts.join(" / ")}</span>` +
+          ((s1 && s2 && (!s3 || s3)) ? `（地格 ${totalEntered}画）` : "")
+        : `画数未入力のため全候補（${NAMES.length}件）から表示中`;
+      document.getElementById("searchSummaryBar").innerHTML = condText;
+
+      const container = document.getElementById("nameResults");
+      if (matches.length === 0) {
+        container.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">この画数条件に一致するおすすめ辞書候補がありません。<br>下の<strong>「完全一致漢字パレット」</strong>から自由に組み合わせてみてください。</div>`;
+      } else {
+        container.innerHTML = matches.map(createNameCardHtml).join("");
+      }
+
+      renderPalette(strokesArr);
+    }
+
+    /* =========================================================================
+     * 6. 漢字組み合わせパレット
+     * ========================================================================= */
+    function renderPalette(strokesArr) {
+      const area = document.getElementById("paletteArea");
+      const activeSlots = strokesArr
+        .map((st, idx) => ({ idx, st }))
+        .filter(x => x.st !== null);
+
+      if (activeSlots.length === 0) {
+        area.innerHTML = `<div class="empty-state">上の入力欄に画数（1〜18）を入れると、各文字の完全一致漢字一覧がここに表示されます。</div>`;
+        return;
+      }
+
+      // 選択状態の整合性チェック
+      for (let i = 0; i < 3; i++) {
+        const st = strokesArr[i];
+        if (!st) {
+          paletteSelection[i] = null;
+        } else {
+          const list = KANJI_BY_STROKE.get(st) || [];
+          if (!paletteSelection[i] || !list.some(k => k.char === paletteSelection[i])) {
+            paletteSelection[i] = list.length ? list[0].char : null;
+          }
+        }
+      }
+
+      const selectedObjs = activeSlots
+        .map(s => KANJI_MAP.get(paletteSelection[s.idx]))
+        .filter(Boolean);
+      const previewName = selectedObjs.map(k => k.char).join("");
+      const previewTotal = selectedObjs.reduce((a, k) => a + k.strokes, 0);
+      const previewStrokeLabel = selectedObjs.map(k => `${k.char}(${k.strokes})`).join(" ＋ ");
+      const readingHint = selectedObjs
+        .map((k, i) => `${i + 1}字目「${k.char}」：${k.reading}`)
+        .join(" ／ ");
+
+      let html = `
+        <div class="palette-preview">
+          <div class="preview-name-row">
+            <div>
+              <div class="preview-big">${escapeHtml(previewName || "—")}</div>
+              <div style="font-size:0.78rem; color:var(--primary-dark); font-weight:600;">
+                ${escapeHtml(previewStrokeLabel)}${previewTotal ? ` ＝ ${previewTotal}画` : ""}
+              </div>
+            </div>
+            <span class="strict-badge">新旧完全一致</span>
+          </div>
+          <div style="font-size:0.76rem; color:var(--text-sub); margin-top:6px;">
+            読みヒント：${escapeHtml(readingHint)}
+          </div>
+          ${previewName ? `
+            <div class="preview-save-row">
+              <input type="text" id="paletteKanaInput" class="text-input" placeholder="ふりがなを入力（任意）" />
+              <button type="button" class="btn btn-primary btn-sm" id="savePaletteBtn" style="flex:0 0 auto;">この組み合わせを保存</button>
+            </div>
+          ` : ""}
+        </div>
+      `;
+
+      for (const slot of activeSlots) {
+        const list = KANJI_BY_STROKE.get(slot.st) || [];
+        html += `<div class="slot-block">
+          <div class="slot-header">${slot.idx + 1}文字目の候補（${slot.st}画・${list.length}字）</div>
+          <div class="kanji-chips">
+            ${list.length ? list.map(k => {
+              const sel = paletteSelection[slot.idx] === k.char ? "selected" : "";
+              const firstRead = k.reading.split("・")[0];
+              return `<button type="button" class="k-chip ${sel}" data-slot="${slot.idx}" data-char="${escapeHtml(k.char)}" title="${escapeHtml(k.reading + '｜' + k.meaning)}">
+                <span class="k-char">${escapeHtml(k.char)}</span>
+                <span class="k-read">${escapeHtml(firstRead)}</span>
+              </button>`;
+            }).join("") : `<span class="hint">該当する完全一致漢字がありません</span>`}
+          </div>
+        </div>`;
+      }
+
+      area.innerHTML = html;
+
+      area.querySelectorAll(".k-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const slotIdx = parseInt(btn.dataset.slot, 10);
+          paletteSelection[slotIdx] = btn.dataset.char;
+          renderPalette(getStrokeInputs());
+        });
+      });
+
+      const saveBtn = document.getElementById("savePaletteBtn");
+      if (saveBtn) {
+        saveBtn.addEventListener("click", () => {
+          const kana = (document.getElementById("paletteKanaInput").value || "").trim() || "オリジナル候補";
+          const entry = {
+            name: previewName,
+            kana,
+            gender: currentGender === "all" ? "neutral" : currentGender,
+            strokes: selectedObjs.map(k => k.strokes),
+            total: previewTotal
+          };
+          if (isFav(entry.name)) {
+            showToast(`「${entry.name}」はすでに保存済みです`);
+          } else {
+            toggleFavorite(entry);
+          }
+        });
+      }
+    }
+
+    /* =========================================================================
+     * 7. まとめて照合（既存ツール連携）
+     * ========================================================================= */
+    function parseBatchLines(text) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const patterns = [];
+      const seen = new Set();
+
+      for (const line of lines) {
+        // 全角数字を半角へ変換して数値を抽出
+        const normalized = line.replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
+        const nums = (normalized.match(/\d+/g) || [])
+          .map(n => parseInt(n, 10))
+          .filter(n => n >= 1 && n <= 18);
+        if (nums.length >= 2 && nums.length <= 3) {
+          const key = nums.join("-");
+          if (!seen.has(key)) {
+            seen.add(key);
+            patterns.push(nums);
+          }
+        }
+      }
+      return patterns;
+    }
+
+    function runBatchSearch() {
+      const raw = document.getElementById("batchInput").value;
+      const patterns = parseBatchLines(raw);
+      const card = document.getElementById("batchResultCard");
+      const container = document.getElementById("batchResults");
+
+      if (patterns.length === 0) {
+        showToast("2〜3文字の画数パターン（例: 9-12）を入力してください");
+        return;
+      }
+
+      card.style.display = "block";
+      let totalHits = 0;
+
+      const html = patterns.map(pat => {
+        const arr = [pat[0], pat[1], pat[2] ?? null];
+        const hits = filterNames(arr, batchGender, "all");
+        totalHits += hits.length;
+        const label = pat.join("画 ＋ ") + "画（地格 " + pat.reduce((a, b) => a + b, 0) + "画）";
+        const jumpParam = pat.join("-");
+
+        return `
+          <div class="batch-group">
+            <div class="batch-heading">
+              <span>${label}</span>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <span class="strict-badge">${hits.length}件</span>
+                <button type="button" class="btn btn-sub btn-sm" data-jump-pattern="${jumpParam}">パレットで見る</button>
+              </div>
+            </div>
+            ${hits.length
+              ? `<div class="name-grid">${hits.map(createNameCardHtml).join("")}</div>`
+              : `<div class="hint" style="margin:4px 0 0;">おすすめ辞書に一致なし →「パレットで見る」から完全一致漢字で組み合わせられます。</div>`
+            }
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("batchCountBadge").textContent = `${patterns.length}パターン / 計${totalHits}件`;
+      container.innerHTML = html;
+
+      container.querySelectorAll("[data-jump-pattern]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const parts = btn.dataset.jumpPattern.split("-").map(Number);
+          document.getElementById("s1").value = parts[0] || "";
+          document.getElementById("s2").value = parts[1] || "";
+          document.getElementById("s3").value = parts[2] || "";
+          switchTab("search");
+          renderSearchResults();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    /* =========================================================================
+     * 8. お気に入り描画・JSONバックアップ
+     * ========================================================================= */
+    function renderFavorites() {
+      const container = document.getElementById("favoritesList");
+      if (favorites.length === 0) {
+        container.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">まだお気に入りが保存されていません。<br>気になる名前の「☆ 保存」ボタンからキープできます。</div>`;
+        return;
+      }
+
+      container.innerHTML = favorites.map((item, idx) => {
+        const g = genderLabel(item.gender);
+        const chars = Array.from(item.name);
+        const breakdown = chars.map(c => {
+          const k = KANJI_MAP.get(c);
+          return k ? `<div><strong>${escapeHtml(k.char)}</strong>（${k.strokes}画）：${escapeHtml(k.meaning)}</div>` : "";
+        }).join("");
+
+        return `
+          <article class="name-card">
+            <div class="name-top">
+              <div class="name-main">
+                <span class="name-kanji">${escapeHtml(item.name)}</span>
+                <span class="name-kana">${escapeHtml(item.kana)}</span>
+              </div>
+              <button type="button" class="btn btn-danger btn-sm" data-del-fav="${idx}">削除</button>
+            </div>
+            <div class="badge-row">
+              <span class="badge ${g.cls}">${g.text}</span>
+              <span class="badge badge-stroke">${(item.strokes || []).join("＋")}＝${item.total}画</span>
+            </div>
+            <div class="kanji-breakdown">${breakdown}</div>
+            <input type="text" class="memo-input" data-memo-idx="${idx}" value="${escapeHtml(item.memo || "")}" placeholder="メモ（例：苗字込み総格31・大吉など）" />
+          </article>
+        `;
+      }).join("");
+
+      container.querySelectorAll("[data-del-fav]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = parseInt(btn.dataset.delFav, 10);
+          const removed = favorites.splice(idx, 1)[0];
+          saveFavorites();
+          renderFavorites();
+          renderSearchResults();
+          if (removed) showToast(`「${removed.name}」を削除しました`);
+        });
+      });
+
+      container.querySelectorAll("[data-memo-idx]").forEach(inp => {
+        inp.addEventListener("input", () => {
+          const idx = parseInt(inp.dataset.memoIdx, 10);
+          if (favorites[idx]) {
+            favorites[idx].memo = inp.value;
+            saveFavorites();
+          }
+        });
+      });
+    }
+
+    /* =========================================================================
+     * 9. イベント初期化・URLパラメータ読み込み
+     * ========================================================================= */
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tabName}`));
+      if (tabName === "favorites") renderFavorites();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // ステッパー（＋／－）
+    document.querySelectorAll(".step-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.target);
+        const delta = parseInt(btn.dataset.delta, 10);
+        const current = parseInt(input.value, 10);
+        let next;
+        if (!Number.isFinite(current)) {
+          next = delta > 0 ? 8 : 1;
+        } else {
+          next = current + delta;
+        }
+        if (next < 1) {
+          input.value = "";
+        } else {
+          input.value = Math.min(18, next);
+        }
+        renderSearchResults();
+      });
+    });
+
+    ["s1", "s2", "s3"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderSearchResults);
+    });
+
+    document.getElementById("genderChips").addEventListener("click", e => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      currentGender = btn.dataset.gender;
+      document.querySelectorAll("#genderChips .chip").forEach(c => c.classList.toggle("active", c === btn));
+      renderSearchResults();
+    });
+
+    document.getElementById("tagChips").addEventListener("click", e => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      currentTag = btn.dataset.tag;
+      document.querySelectorAll("#tagChips .chip").forEach(c => c.classList.toggle("active", c === btn));
+      renderSearchResults();
+    });
+
+    document.getElementById("batchGenderChips").addEventListener("click", e => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      batchGender = btn.dataset.gender;
+      document.querySelectorAll("#batchGenderChips .chip").forEach(c => c.classList.toggle("active", c === btn));
+    });
+
+    document.getElementById("searchBtn").addEventListener("click", renderSearchResults);
+    document.getElementById("clearSearchBtn").addEventListener("click", () => {
+      ["s1", "s2", "s3"].forEach(id => document.getElementById(id).value = "");
+      currentGender = "all";
+      currentTag = "all";
+      document.querySelectorAll("#genderChips .chip").forEach(c => c.classList.toggle("active", c.dataset.gender === "all"));
+      document.querySelectorAll("#tagChips .chip").forEach(c => c.classList.toggle("active", c.dataset.tag === "all"));
+      renderSearchResults();
+    });
+
+    // 条件URLコピー（既存ツールからのリンク作成用）
+    document.getElementById("copyUrlBtn").addEventListener("click", async () => {
+      const [s1, s2, s3] = getStrokeInputs();
+      const params = new URLSearchParams();
+      const strokes = [s1, s2, s3].filter(v => v !== null);
+      if (strokes.length) params.set("s", strokes.join("-"));
+      if (currentGender !== "all") params.set("g", currentGender);
+      const url = `${location.origin}${location.pathname}${params.toString() ? "?" + params.toString() : ""}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("条件URLをコピーしました");
+      } catch {
+        prompt("以下のURLをコピーしてください", url);
+      }
+    });
+
+    // お気に入りボタンのイベント委譲（検索結果＆一括照合結果の両方）
+    document.addEventListener("click", e => {
+      const btn = e.target.closest("[data-fav-name]");
+      if (!btn) return;
+      const targetName = btn.dataset.favName;
+      const found = NAMES.find(n => n.name === targetName);
+      if (found) {
+        toggleFavorite(found);
+        if (document.getElementById("tab-batch").classList.contains("active")) {
+          runBatchSearch();
+        }
+      }
+    });
+
+    // 一括照合ボタン
+    document.getElementById("runBatchBtn").addEventListener("click", runBatchSearch);
+    document.getElementById("clearBatchBtn").addEventListener("click", () => {
+      document.getElementById("batchInput").value = "";
+      document.getElementById("batchResultCard").style.display = "none";
+    });
+    document.getElementById("insertSampleBatchBtn").addEventListener("click", () => {
+      document.getElementById("batchInput").value = "9-12\n11-4\n12-6\n6-2-9\n17-8";
+      runBatchSearch();
+    });
+
+    // JSON書き出し・復元
+    document.getElementById("exportFavBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(favorites, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `naming-favorites-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast("お気に入りをJSONで書き出しました");
+    });
+
+    document.getElementById("importFavBtn").addEventListener("click", () => {
+      document.getElementById("importFavFile").click();
+    });
+
+    document.getElementById("importFavFile").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed)) throw new Error();
+          favorites = parsed;
+          saveFavorites();
+          renderFavorites();
+          renderSearchResults();
+          showToast(`${favorites.length}件のお気に入りを復元しました`);
+        } catch {
+          showToast("JSONファイルの形式が正しくありません");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("clearFavBtn").addEventListener("click", () => {
+      if (!favorites.length) return;
+      if (confirm("保存済みのお気に入りをすべて削除しますか？")) {
+        favorites = [];
+        saveFavorites();
+        renderFavorites();
+        renderSearchResults();
+        showToast("お気に入りをすべて削除しました");
+      }
+    });
+
+    // URLパラメータの自動読み込み（例: ?s=9-12&g=girl）
+    function applyUrlParams() {
+      const params = new URLSearchParams(location.search);
+      const s = params.get("s");
+      if (s) {
+        const parts = s.split(/[-,_ ]+/).map(n => parseInt(n, 10)).filter(n => n >= 1 && n <= 18);
+        if (parts[0]) document.getElementById("s1").value = parts[0];
+        if (parts[1]) document.getElementById("s2").value = parts[1];
+        if (parts[2]) document.getElementById("s3").value = parts[2];
+      }
+      const g = params.get("g");
+      if (g && ["all", "boy", "girl", "neutral"].includes(g)) {
+        currentGender = g;
+        document.querySelectorAll("#genderChips .chip").forEach(c => c.classList.toggle("active", c.dataset.gender === g));
+      }
+    }
+
+    updateFavBadge();
+    applyUrlParams();
+    renderSearchResults();
+  </script>
+</body>
+</html>
