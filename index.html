@@ -775,6 +775,10 @@
             <button type="button" class="chip neutral" data-gender="neutral">中性</button>
           </div>
         </div>
+        <div class="filter-group">
+          <span class="filter-label">読み・漢字で絞り込み（任意）</span>
+          <input type="text" id="batchKanaFilterInput" class="text-input" placeholder="例：はる、ゆい、と、翔 など" />
+        </div>
         <div class="action-row">
           <button type="button" class="btn btn-primary" id="runBatchBtn">一括照合する</button>
           <button type="button" class="btn btn-sub" id="clearBatchBtn">クリア</button>
@@ -1124,8 +1128,13 @@
         return [parseInputNum("s1", 22), parseInputNum("s2", 22), parseInputNum("s3", 22)];
       }
 
+      function normalizeKana(str) {
+        return String(str || "").replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+      }
+
       function filterNames(strokesArr, gender, tag, requireSym, requireCommon, keyword, mode = "each") {
-        const kw = (keyword || "").trim();
+        const rawKw = (keyword || "").trim();
+        const kws = rawKw ? normalizeKana(rawKw).split(/[\s,、・/／]+/).filter(Boolean) : [];
         const totalTarget = mode === "total" ? parseInputNum("totalStroke", 50) : null;
         const [s1, s2, s3] = strokesArr;
         const isThree = s3 !== null;
@@ -1140,7 +1149,11 @@
           if (tag !== "all" && !item.tags.includes(tag)) return false;
           if (requireSym && !item.hasSym) return false;
           if (requireCommon && !item.allCommon) return false;
-          if (kw && !item.kana.includes(kw) && !item.name.includes(kw)) return false;
+          if (kws.length) {
+            const itemKanaNorm = normalizeKana(item.kana);
+            const matchedKw = kws.some(k => itemKanaNorm.includes(k) || item.name.includes(k));
+            if (!matchedKw) return false;
+          }
 
           if (mode === "total") {
             if (totalLenFilter !== "all" && item.strokes.length !== parseInt(totalLenFilter, 10)) return false;
@@ -1373,6 +1386,7 @@
           : batchGender === "girl" ? "女の子"
           : batchGender === "neutral" ? "男女どちらでも使える中性的な"
           : "男の子・女の子（性別指定なし）";
+        const batchKw = (document.getElementById("batchKanaFilterInput").value || "").trim();
 
         const uniqueStrokes = [...new Set(patterns.flat())].sort((a, b) => a - b);
         const kanjiDictLines = uniqueStrokes.map(st => {
@@ -1393,20 +1407,24 @@
           ``,
           `【使用してよい漢字リスト（各画数ごとに、以下の漢字の中だけを使ってください）】`,
           ...kanjiDictLines,
+          batchKw ? `
+【希望条件】
+・「${batchKw}」の読みや漢字を優先して取り入れてください。` : null,
           ``,
           `【お願い】`,
           `・上記の漢字リスト以外の漢字は1文字も使わないでください。`,
           `・不自然な造語は避け、実際に名付けで好まれる自然な響き・意味の名前だけを厳選してください。`,
           `・各候補について「名前（ふりがな）・該当パターン・漢字の意味や魅力」を教えてください。`
-        ].join("\n");
+        ].filter(v => v !== null).join("\n");
       }
 
-      function runBatchSearch() {
+      function runBatchSearch(silent = false) {
         const patterns = parseBatchLines(document.getElementById("batchInput").value);
         if (!patterns.length) {
-          showToast("2〜3文字の画数パターン（例: 9-12）を入力してください");
+          if (!silent) showToast("2〜3文字の画数パターン（例: 9-12）を入力してください");
           return;
         }
+        const batchKw = (document.getElementById("batchKanaFilterInput").value || "").trim();
 
         // まとめAIプロンプト表示
         const aiCard = document.getElementById("batchAiCard");
@@ -1420,7 +1438,7 @@
 
         const html = patterns.map(pat => {
           const arr = [pat[0], pat[1], pat[2] ?? null];
-          const hits = filterNames(arr, batchGender, "all", false, false, "", "each");
+          const hits = filterNames(arr, batchGender, "all", false, false, batchKw, "each");
           totalHits += hits.length;
           const label = pat.join("画 ＋ ") + "画（地格 " + pat.reduce((a, b) => a + b, 0) + "画）";
           const jumpParam = pat.join("-");
@@ -1438,13 +1456,14 @@
               ${previewHits.length
                 ? `<div class="name-grid">${previewHits.map(createNameCardHtml).join("")}</div>` +
                   (hits.length > 6 ? `<div class="hint" style="margin:6px 0 0;">ほか ${hits.length - 6}件 →「個別AI相談・パレットへ」で確認</div>` : "")
-                : `<div class="hint" style="margin:4px 0 0;">辞典に一致なし → 上のAIプロンプトまたは「個別AI相談・パレットへ」で候補を作成できます。</div>`
+                : `<div class="hint" style="margin:4px 0 0;">${batchKw ? `「${escapeHtml(batchKw)}」を含む辞典候補は0件です` : "辞典に一致なし"} → 上のAIプロンプトまたは「個別AI相談・パレットへ」で候補を作成できます。</div>`
               }
             </div>
           `;
         }).join("");
 
-        document.getElementById("batchCountBadge").textContent = `${patterns.length}パターン / 辞典計${totalHits}件`;
+        const kwBadge = batchKw ? ` / 「${batchKw}」絞り込み` : "";
+        document.getElementById("batchCountBadge").textContent = `${patterns.length}パターン / 辞典計${totalHits}件${kwBadge}`;
         container.innerHTML = html;
 
         container.querySelectorAll("[data-jump-pattern]").forEach(btn => {
@@ -1454,6 +1473,7 @@
             document.getElementById("s1").value = parts[0] || "";
             document.getElementById("s2").value = parts[1] || "";
             document.getElementById("s3").value = parts[2] || "";
+            document.getElementById("kanaFilterInput").value = batchKw;
             if (batchGender !== "all") {
               currentGender = batchGender;
               document.querySelectorAll("#genderChips .chip").forEach(c => c.classList.toggle("active", c.dataset.gender === currentGender));
@@ -1653,6 +1673,11 @@
         if (!btn) return;
         batchGender = btn.dataset.gender;
         document.querySelectorAll("#batchGenderChips .chip").forEach(c => c.classList.toggle("active", c === btn));
+        if (document.getElementById("batchInput").value.trim()) runBatchSearch(true);
+      });
+
+      document.getElementById("batchKanaFilterInput").addEventListener("input", () => {
+        if (document.getElementById("batchInput").value.trim()) runBatchSearch(true);
       });
 
       document.getElementById("searchBtn").addEventListener("click", () => renderSearchResults());
@@ -1707,9 +1732,12 @@
         }
       });
 
-      document.getElementById("runBatchBtn").addEventListener("click", runBatchSearch);
+      document.getElementById("runBatchBtn").addEventListener("click", () => runBatchSearch(false));
       document.getElementById("clearBatchBtn").addEventListener("click", () => {
         document.getElementById("batchInput").value = "";
+        document.getElementById("batchKanaFilterInput").value = "";
+        batchGender = "all";
+        document.querySelectorAll("#batchGenderChips .chip").forEach(c => c.classList.toggle("active", c.dataset.gender === "all"));
         document.getElementById("batchResultCard").style.display = "none";
         document.getElementById("batchAiCard").style.display = "none";
       });
