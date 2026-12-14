@@ -482,7 +482,7 @@
     /* Dictionary grid */
     .dict-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
       gap: 8px;
     }
     .dict-card {
@@ -502,6 +502,33 @@
     .dict-char { font-size: 1.45rem; font-weight: 800; color: var(--text); }
     .dict-read { font-size: 0.72rem; color: var(--primary-dark); font-weight: 600; }
     .dict-mean { font-size: 0.72rem; color: var(--text-sub); }
+    .star-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+    .star-btn.on {
+      background: #fff6e6;
+      border-color: #e6c687;
+      color: #a36f1c;
+    }
+
+    /* Custom kanji add form */
+    .custom-add-grid {
+      display: grid;
+      grid-template-columns: 72px 84px 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 520px) {
+      .custom-add-grid { grid-template-columns: 1fr 1fr; }
+      .custom-add-grid .full-span { grid-column: 1 / -1; }
+    }
 
     /* Batch */
     textarea.batch-input {
@@ -630,7 +657,7 @@
               <label for="s1">1文字目</label>
               <div class="stepper">
                 <button type="button" class="step-btn" data-target="s1" data-delta="-1">−</button>
-                <input id="s1" class="stroke-input" type="number" inputmode="numeric" min="1" max="22" placeholder="画" />
+                <input id="s1" class="stroke-input" type="number" inputmode="numeric" min="1" max="24" placeholder="画" />
                 <button type="button" class="step-btn" data-target="s1" data-delta="1">＋</button>
               </div>
             </div>
@@ -638,7 +665,7 @@
               <label for="s2">2文字目</label>
               <div class="stepper">
                 <button type="button" class="step-btn" data-target="s2" data-delta="-1">−</button>
-                <input id="s2" class="stroke-input" type="number" inputmode="numeric" min="1" max="22" placeholder="画" />
+                <input id="s2" class="stroke-input" type="number" inputmode="numeric" min="1" max="24" placeholder="画" />
                 <button type="button" class="step-btn" data-target="s2" data-delta="1">＋</button>
               </div>
             </div>
@@ -646,7 +673,7 @@
               <label for="s3">3文字目（任意）</label>
               <div class="stepper">
                 <button type="button" class="step-btn" data-target="s3" data-delta="-1">−</button>
-                <input id="s3" class="stroke-input" type="number" inputmode="numeric" min="1" max="22" placeholder="空欄" />
+                <input id="s3" class="stroke-input" type="number" inputmode="numeric" min="1" max="24" placeholder="空欄" />
                 <button type="button" class="step-btn" data-target="s3" data-delta="1">＋</button>
               </div>
             </div>
@@ -661,7 +688,7 @@
               <label for="totalStroke">合計画数（地格）</label>
               <div class="stepper">
                 <button type="button" class="step-btn" data-target="totalStroke" data-delta="-1">−</button>
-                <input id="totalStroke" class="stroke-input" type="number" inputmode="numeric" min="2" max="50" placeholder="画" />
+                <input id="totalStroke" class="stroke-input" type="number" inputmode="numeric" min="2" max="60" placeholder="画" />
                 <button type="button" class="step-btn" data-target="totalStroke" data-delta="1">＋</button>
               </div>
             </div>
@@ -706,8 +733,8 @@
 
         <div class="toggle-list">
           <label class="toggle-row">
-            <input type="checkbox" id="commonOnlyCheck" checked />
-            <span><strong>名付け定番の漢字のみ</strong>を使う（珍しい漢字を省く）</span>
+            <input type="checkbox" id="commonOnlyCheck" />
+            <span><strong>名付け定番の漢字のみ</strong>に絞る（OFFで全1,080字以上を表示）</span>
           </label>
           <label class="toggle-row">
             <input type="checkbox" id="symOnlyCheck" />
@@ -721,7 +748,7 @@
         </div>
       </div>
 
-      <!-- 結果A：AI相談用プロンプト作成（自動生成の代わりにGeminiへ渡す） -->
+      <!-- 結果A：AI相談用プロンプト作成 -->
       <div class="card ai-card" id="aiPromptCard">
         <div class="section-title">
           <span style="color:var(--ai-accent);">AI（Gemini）相談用プロンプト</span>
@@ -779,6 +806,12 @@
           <span class="filter-label">読み・漢字で絞り込み（任意）</span>
           <input type="text" id="batchKanaFilterInput" class="text-input" placeholder="例：はる、ゆい、と、翔 など" />
         </div>
+        <div class="toggle-list">
+          <label class="toggle-row">
+            <input type="checkbox" id="batchCommonOnlyCheck" />
+            <span>AIプロンプトには<strong>名付け定番の漢字のみ</strong>を載せる</span>
+          </label>
+        </div>
         <div class="action-row">
           <button type="button" class="btn btn-primary" id="runBatchBtn">一括照合する</button>
           <button type="button" class="btn btn-sub" id="clearBatchBtn">クリア</button>
@@ -806,8 +839,33 @@
       </div>
     </section>
 
-    <!-- タブ3：完全一致漢字辞典 -->
+    <!-- タブ3：完全一致漢字辞典＆カスタム追加 -->
     <section id="tab-dict" class="panel">
+      <!-- 自分専用の漢字追加 -->
+      <div class="card">
+        <div class="section-title">
+          <span>自分専用の漢字を追加・定番管理</span>
+          <span class="strict-badge" id="customKanjiBadge">追加 0字</span>
+        </div>
+        <p class="hint">一覧にない漢字を1文字追加できます。また下の辞典カードの「★定番」を押すと、定番漢字フィルタのON/OFFを自由に切り替えられます。</p>
+        <div class="custom-add-grid">
+          <input type="text" id="addCharInput" class="text-input" maxlength="2" placeholder="漢字1字" />
+          <input type="number" id="addStrokeInput" class="text-input" min="1" max="30" placeholder="画数" />
+          <input type="text" id="addReadInput" class="text-input full-span" placeholder="読み（例：はる・あき）" />
+        </div>
+        <div class="custom-add-grid" style="grid-template-columns: 1fr 110px;">
+          <input type="text" id="addMeanInput" class="text-input" placeholder="意味・イメージ（任意）" />
+          <select id="addGenderSelect" class="text-input">
+            <option value="neutral">中性・両方</option>
+            <option value="boy">男の子</option>
+            <option value="girl">女の子</option>
+          </select>
+        </div>
+        <div class="action-row" style="margin-top:8px;">
+          <button type="button" class="btn btn-primary btn-sm" id="addCustomKanjiBtn">この漢字を追加する</button>
+        </div>
+      </div>
+
       <div class="card">
         <div class="section-title">
           <span>収録漢字辞典（新旧・康熙字典 完全一致のみ）</span>
@@ -824,7 +882,7 @@
         </div>
         <div class="toggle-list">
           <label class="toggle-row">
-            <input type="checkbox" id="dictCommonOnly" checked />
+            <input type="checkbox" id="dictCommonOnly" />
             <span><strong>名付け定番の漢字のみ</strong>表示する</span>
           </label>
           <label class="toggle-row">
@@ -835,6 +893,9 @@
       </div>
       <div class="card">
         <div id="dictGrid" class="dict-grid"></div>
+        <div class="load-more-wrap" id="dictMoreWrap" style="display:none;">
+          <button type="button" class="btn btn-sub btn-sm" id="dictMoreBtn">さらに表示する</button>
+        </div>
       </div>
     </section>
 
@@ -844,12 +905,12 @@
         <div class="section-title">
           <span>保存した候補とバックアップ</span>
         </div>
-        <p class="hint">ブラウザ履歴を消去しても残せるよう、JSONファイルで書き出し・復元ができます。</p>
+        <p class="hint">保存した名前・追加した漢字・定番設定をまとめてJSONファイルで書き出し・復元できます。</p>
         <div class="action-row">
           <button type="button" class="btn btn-sub btn-sm" id="exportFavBtn">JSON書き出し</button>
           <button type="button" class="btn btn-sub btn-sm" id="importFavBtn">JSONから復元</button>
           <input type="file" id="importFavFile" accept="application/json" style="display:none;" />
-          <button type="button" class="btn btn-danger btn-sm" id="clearFavBtn" style="margin-left:auto;">全削除</button>
+          <button type="button" class="btn btn-danger btn-sm" id="clearFavBtn" style="margin-left:auto;">保存候補を全削除</button>
         </div>
       </div>
       <div class="card">
@@ -874,75 +935,175 @@
       }
 
       /* =======================================================================
-       * 1. インデックス構築
+       * 1. ローカル保存データ（お気に入り・追加漢字・定番カスタム）
+       * ======================================================================= */
+      const FAV_KEY = "strict_kanji_naming_favorites_v2";
+      const CUSTOM_KANJI_KEY = "strict_kanji_custom_list_v1";
+      const COMMON_OVERRIDE_KEY = "strict_kanji_common_override_v1";
+
+      let favorites = loadJson(FAV_KEY, []);
+      let customKanjiList = loadJson(CUSTOM_KANJI_KEY, []);
+      let commonOverrides = loadJson(COMMON_OVERRIDE_KEY, {});
+
+      function loadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+      function saveJson(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+      }
+
+      const SYM_AUTO_SET = new Set([
+        "一","二","三","人","入","八","十","七","土","士","大","小","山","川","工","干","巾",
+        "天","夫","太","王","五","木","本","未","末","井","中","日","目","田","由","甲","申","白",
+        "文","六","立","玄","主","示","甘","生","用","皿","矢","禾","古","平","正","旦","央","出",
+        "光","全","合","同","向","安","宇","守","年","早","百","竹","米","糸","羊","羽","自","至",
+        "西","言","谷","豆","赤","車","辛","里","酉","貝","足","身","采","長","門","雨","青","非",
+        "林","果","東","武","炎","直","真","知","空","舎","表","金","京","享","典","周","命","固",
+        "宗","定","宜","尚","岡","幸","府","忠","念","朋","昌","明","昔","昊","旻","昂","皇","盆",
+        "省","看","秋","美","要","貞","重","首","香","音","風","飛","食","高","骨","魚","麻","黄",
+        "黒","鼓","剛","原","員","唐","夏","容","宮","家","宴","宵","宸","島","峯","師","席","座",
+        "庭","息","恩","恭","晃","書","最","朝","期","森","棋","棟","泉","泰","益","眠","票","祭",
+        "章","童","筆","等","筋","策","答","粟","素","紫","累","細","終","組","統","群","義","翁",
+        "習","耕","耳","聖","致","舌","舟","航","般","良","色","衆","衣","裏","見","規","親","角",
+        "計","訓","託","記","設","許","訳","評","詞","詔","詩","話","詳","認","語","誠","読","課",
+        "調","談","請","論","諸","講","謝","識","議","象","豪","貞","財","貨","貫","責","貯","貴",
+        "買","貸","費","貿","賀","資","賞","質","走","起","超","越","趣","距","路","跳","躍","身",
+        "軌","軍","軒","輪","輝","農","量","針","釣","鈴","銀","銅","銘","鋭","録","鍛","鍵","鐘",
+        "鏡","閉","開","間","集","雪","雲","零","雷","電","需","震","霜","霞","霧","露","面","革",
+        "韻","頂","順","須","領","頭","題","額","願","顧","養","館","駒","鮮","鳴","鶴","麗","轟",
+        "杏","李","品","喜","善","嘉","嵩","崇","嵐","幹","康","廉","建","式","弓","弘","弦","彩",
+        "彬","影","律","得","循","徳","微","快","思","恒","悦","悠","惟","想","意","愛","感","態",
+        "憲","懇","慶","慧","扇","扉","斗","新","方","施","旅","旋","族","旗","旨","旬","旭","旺",
+        "昇","易","星","映","春","昭","是","時","晏","普","景","晴","智","暖","曜","曹","月","望",
+        "朱","杉","材","村","束","松","枚","架","柑","柱","柳","柏","栓","校","株","核","根","格",
+        "桂","桃","案","桑","梓","梨","椎","業","極","楽","構","様","標","模","樹","橋","機","次",
+        "款","歌","歓","正","歳","歴","殊","殿","比","民","水","氷","永","火","灯","照","爽","牧",
+        "特","玉","珠","理","瑞","男","町","画","界","留","番","異","畳","登","的","皆","盛","盟",
+        "盤","相","盾","眉","眺","眼","睦","瞬","瞳","石","砂","確","磨","礎","社","祈","祉","祖",
+        "祝","神","祥","福","秀","科","秒","秘","秩","称","移","程","稚","種","稼","稿","穀","積",
+        "穫","究","窓","端","競","竹","笑","笛","符","第","管","節","範","築","篤","簡","簿","籍",
+        "米","粋","粒","精","糸","系","紀","約","紅","紋","納","純","紙","級","紡","紳","紹","紺",
+        "結","絹","維","綱","綿","総","線","編","緩","緯","練","績","繊","織","繕","繭","羽","翌",
+        "考","聞","聴","職","興","舞","船","艶","行","術","街","衛","表","裁","装","裕","補","製",
+        "複","褒","視","覚","観","解","触","診","誇","誉","誌","誓","誕","諾","謙","謡","譜","警",
+        "豊","豹","貌","負","貢","貧","貨","販","貰","賃","賄","賊","賓","賛","賜","賠","賢","賦",
+        "賭","購","贈","赤","赦","赴","足","跡","践","踊","踏","踪","転","軽","較","載","輩","輸",
+        "轄","辛","辞","辣","辱","辺","込","迅","迎","近","返","迫","迭","述","迷","追","退","送",
+        "逃","逆","透","逐","途","通","逝","速","造","連","逮","週","進","逸","遂","遇","遊","運",
+        "遍","過","道","達","違","遜","遠","遡","遣","適","遭","遮","遵","遷","選","遺","避","還",
+        "邦","邪","邸","郊","郎","郡","部","郭","郵","郷","都","配","酒","酔","酢","酪","酬","酵",
+        "酷","酸","醒","醜","医","醸","釈","釜","鈍","鉄","銃","銭","鋳","鋼","錠","錦","錬","錯",
+        "鍋","鎌","鎖","鎮","鑑","長","閏","閑","関","閣","閥","閲","闇","闘","阪","防","阻","阿",
+        "附","降","限","陛","院","陣","除","陥","陪","陰","陳","陵","陶","陸","険","陽","隅","隆",
+        "隊","階","随","隔","際","障","隠","隣","隷","隻","雄","雅","雇","雌","双","雑","離","難",
+        "霊","静","靴","韓","頃","預","頑","頒","頓","頬","頻","頼","顎","顔","類","顕","飢","飯",
+        "飲","飼","飽","飾","餌","首","香","馬","駄","駅","駆","駐","騎","騒","験","驚","髄","髪",
+        "鬼","魂","魅","魔","鯨","鳥","鹿","麦","麺","黄","黒","黙","点","党","鼻","歯","齢","龍","亀"
+      ]);
+
+      /* =======================================================================
+       * 2. インデックス構築
        * ======================================================================= */
       const KANJI_MAP = new Map();
       const KANJI_BY_STROKE = new Map();
-
-      for (const row of RAW_KANJI) {
-        const [char, strokes, reading, meaning, gCode, tags, sym, isCommon] = row;
-        const gender = gCode === "b" ? "boy" : gCode === "g" ? "girl" : "neutral";
-        const item = {
-          char,
-          strokes,
-          reading,
-          meaning,
-          gender,
-          tags: tags || [],
-          isSym: !!sym,
-          isCommon: isCommon === undefined ? true : !!isCommon
-        };
-        KANJI_MAP.set(char, item);
-        if (!KANJI_BY_STROKE.has(strokes)) KANJI_BY_STROKE.set(strokes, []);
-        KANJI_BY_STROKE.get(strokes).push(item);
-      }
-
       const NAMES = [];
-      for (const row of RAW_NAMES) {
-        const [name, kana, gender, tags] = row;
-        const chars = Array.from(name);
-        const kanjiObjs = chars.map(c => KANJI_MAP.get(c));
-        if (kanjiObjs.some(k => !k)) continue;
-        const strokes = kanjiObjs.map(k => k.strokes);
-        const total = strokes.reduce((a, b) => a + b, 0);
-        const hasSym = kanjiObjs.some(k => k.isSym);
-        const allCommon = kanjiObjs.every(k => k.isCommon);
-        NAMES.push({ name, kana, gender, tags: tags || [], chars, kanjiObjs, strokes, total, hasSym, allCommon });
-      }
 
-      const commonCount = Array.from(KANJI_MAP.values()).filter(k => k.isCommon).length;
-      document.getElementById("masterStatBadge").textContent =
-        `完全一致漢字 ${KANJI_MAP.size}字（定番${commonCount}字）`;
+      function rebuildMasterIndex() {
+        KANJI_MAP.clear();
+        KANJI_BY_STROKE.clear();
+
+        for (const row of RAW_KANJI) {
+          const [char, strokes, reading, meaning, gCode, tags, sym, isCommon] = row;
+          const gender = gCode === "b" ? "boy" : gCode === "g" ? "girl" : "neutral";
+          const baseCommon = isCommon === undefined ? true : !!isCommon;
+          const effectiveCommon = Object.prototype.hasOwnProperty.call(commonOverrides, char)
+            ? !!commonOverrides[char]
+            : baseCommon;
+          const item = {
+            char,
+            strokes,
+            reading,
+            meaning,
+            gender,
+            tags: tags || [],
+            isSym: !!sym,
+            isCommon: effectiveCommon,
+            isCustom: false
+          };
+          KANJI_MAP.set(char, item);
+        }
+
+        for (const cItem of customKanjiList) {
+          const char = cItem.char;
+          if (!char) continue;
+          const effectiveCommon = Object.prototype.hasOwnProperty.call(commonOverrides, char)
+            ? !!commonOverrides[char]
+            : true;
+          const item = {
+            char,
+            strokes: cItem.strokes,
+            reading: cItem.reading || "人名用",
+            meaning: cItem.meaning || "追加漢字",
+            gender: cItem.gender || "neutral",
+            tags: ["和風・上品"],
+            isSym: SYM_AUTO_SET.has(char),
+            isCommon: effectiveCommon,
+            isCustom: true
+          };
+          KANJI_MAP.set(char, item);
+        }
+
+        for (const item of KANJI_MAP.values()) {
+          if (!KANJI_BY_STROKE.has(item.strokes)) KANJI_BY_STROKE.set(item.strokes, []);
+          KANJI_BY_STROKE.get(item.strokes).push(item);
+        }
+
+        for (const list of KANJI_BY_STROKE.values()) {
+          list.sort((a, b) => (b.isCustom - a.isCustom) || (b.isCommon - a.isCommon) || a.char.localeCompare(b.char, "ja"));
+        }
+
+        NAMES.length = 0;
+        for (const row of RAW_NAMES) {
+          const [name, kana, gender, tags] = row;
+          const chars = Array.from(name);
+          const kanjiObjs = chars.map(c => KANJI_MAP.get(c));
+          if (kanjiObjs.some(k => !k)) continue;
+          const strokes = kanjiObjs.map(k => k.strokes);
+          const total = strokes.reduce((a, b) => a + b, 0);
+          const hasSym = kanjiObjs.some(k => k.isSym);
+          const allCommon = kanjiObjs.every(k => k.isCommon);
+          NAMES.push({ name, kana, gender, tags: tags || [], chars, kanjiObjs, strokes, total, hasSym, allCommon });
+        }
+
+        const totalK = KANJI_MAP.size;
+        const commonK = Array.from(KANJI_MAP.values()).filter(k => k.isCommon).length;
+        document.getElementById("masterStatBadge").textContent =
+          `完全一致漢字 ${totalK.toLocaleString()}字（定番${commonK}字）`;
+        document.getElementById("customKanjiBadge").textContent = `追加 ${customKanjiList.length}字`;
+      }
 
       /* =======================================================================
-       * 2. 状態管理・お気に入り
+       * 3. 状態管理・お気に入り
        * ======================================================================= */
-      const FAV_KEY = "strict_kanji_naming_favorites_v2";
-      let favorites = loadFavorites();
       let searchMode = "each";
       let totalLenFilter = "all";
       let currentGender = "all";
       let currentTag = "all";
-      let commonOnly = true;
+      let commonOnly = false;
       let symOnly = false;
       let batchGender = "all";
+      let batchCommonOnly = false;
       let dictStrokeFilter = "all";
+      let dictShownLimit = 90;
       let paletteSelection = [null, null, null];
       let currentMatches = [];
       let shownCount = 30;
 
-      function loadFavorites() {
-        try {
-          const raw = localStorage.getItem(FAV_KEY) || localStorage.getItem("strict_kanji_naming_favorites_v1");
-          return raw ? JSON.parse(raw) : [];
-        } catch {
-          return [];
-        }
-      }
-      function saveFavorites() {
-        try { localStorage.setItem(FAV_KEY, JSON.stringify(favorites)); } catch {}
-        updateFavBadge();
-      }
       function updateFavBadge() {
         document.getElementById("favCountPill").textContent = favorites.length;
       }
@@ -966,7 +1127,8 @@
           });
           showToast(`「${entry.name}」を保存しました`);
         }
-        saveFavorites();
+        saveJson(FAV_KEY, favorites);
+        updateFavBadge();
         renderSearchResults(false);
         renderFavorites();
       }
@@ -1033,7 +1195,7 @@
       }
 
       /* =======================================================================
-       * 3. AI（Gemini）相談用プロンプト自動生成
+       * 4. AI（Gemini）相談用プロンプト自動生成
        * ======================================================================= */
       function buildAiPrompt() {
         const genderText = currentGender === "boy" ? "男の子"
@@ -1048,7 +1210,7 @@
         if (kw) extraNotes.push(`「${kw}」の読みや漢字を活かす`);
 
         if (searchMode === "total") {
-          const tt = parseInputNum("totalStroke", 50);
+          const tt = parseInputNum("totalStroke", 60);
           if (!tt) {
             return "※ 上の入力欄に画数を入れると、その画数に当てはまる「新旧完全一致漢字」を自動抽出したAI相談用プロンプトがここに作成されます。";
           }
@@ -1092,7 +1254,7 @@
           } else {
             const anyList = Array.from(KANJI_MAP.values())
               .filter(k => (!commonOnly || k.isCommon) && matchGenderForKanji(k, currentGender))
-              .slice(0, 80)
+              .slice(0, 100)
               .map(k => `${k.char}(${k.strokes})`)
               .join("・");
             lines.push(`・${idx + 1}文字目（画数自由・以下から選択）：【 ${anyList} 】`);
@@ -1115,9 +1277,9 @@
       }
 
       /* =======================================================================
-       * 4. 検索ロジック＆描画
+       * 5. 検索ロジック＆描画
        * ======================================================================= */
-      function parseInputNum(id, maxVal = 22) {
+      function parseInputNum(id, maxVal = 24) {
         const v = document.getElementById(id).value.trim();
         if (!v) return null;
         const n = parseInt(v, 10);
@@ -1125,7 +1287,7 @@
       }
 
       function getStrokeInputs() {
-        return [parseInputNum("s1", 22), parseInputNum("s2", 22), parseInputNum("s3", 22)];
+        return [parseInputNum("s1", 24), parseInputNum("s2", 24), parseInputNum("s3", 24)];
       }
 
       function normalizeKana(str) {
@@ -1135,7 +1297,7 @@
       function filterNames(strokesArr, gender, tag, requireSym, requireCommon, keyword, mode = "each") {
         const rawKw = (keyword || "").trim();
         const kws = rawKw ? normalizeKana(rawKw).split(/[\s,、・/／]+/).filter(Boolean) : [];
-        const totalTarget = mode === "total" ? parseInputNum("totalStroke", 50) : null;
+        const totalTarget = mode === "total" ? parseInputNum("totalStroke", 60) : null;
         const [s1, s2, s3] = strokesArr;
         const isThree = s3 !== null;
         const hasAny = s1 !== null || s2 !== null || s3 !== null;
@@ -1219,17 +1381,16 @@
         const [s1, s2, s3] = strokesArr;
         const kw = document.getElementById("kanaFilterInput").value;
 
-        // AIプロンプト更新
         document.getElementById("aiPromptOutput").value = buildAiPrompt();
         document.getElementById("aiKanjiCountBadge").textContent =
-          commonOnly ? "定番完全一致漢字から抽出" : "全完全一致漢字から抽出";
+          commonOnly ? "定番完全一致漢字から抽出" : `全完全一致漢字（${KANJI_MAP.size}字）から抽出`;
 
         currentMatches = filterNames(strokesArr, currentGender, currentTag, symOnly, commonOnly, kw, searchMode);
         document.getElementById("resultCountText").textContent = `${currentMatches.length.toLocaleString()}件`;
 
         let condText = "";
         if (searchMode === "total") {
-          const tt = parseInputNum("totalStroke", 50);
+          const tt = parseInputNum("totalStroke", 60);
           condText = tt !== null
             ? `条件：<span class="summary-strong">合計画数（地格）${tt}画</span>`
             : `合計画数未入力のため厳選辞典全体から表示中`;
@@ -1271,14 +1432,14 @@
       }
 
       /* =======================================================================
-       * 5. 漢字組み合わせパレット
+       * 6. 漢字組み合わせパレット
        * ======================================================================= */
       function renderPalette(strokesArr) {
         const area = document.getElementById("paletteArea");
         const activeSlots = strokesArr.map((st, idx) => ({ idx, st })).filter(x => x.st !== null);
 
         if (!activeSlots.length) {
-          area.innerHTML = `<div class="empty-state">上の入力欄に画数（1〜22）を入れると、各文字の完全一致漢字一覧が表示されます。</div>`;
+          area.innerHTML = `<div class="empty-state">上の入力欄に画数（1〜24）を入れると、各文字の完全一致漢字一覧が表示されます。</div>`;
           return;
         }
 
@@ -1364,7 +1525,7 @@
       }
 
       /* =======================================================================
-       * 6. 一括照合＆複数パターンAI相談プロンプト
+       * 7. 一括照合＆複数パターンAI相談プロンプト
        * ======================================================================= */
       function parseBatchLines(text) {
         const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -1372,7 +1533,7 @@
         const seen = new Set();
         for (const line of lines) {
           const norm = line.replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
-          const nums = (norm.match(/\d+/g) || []).map(n => parseInt(n, 10)).filter(n => n >= 1 && n <= 22);
+          const nums = (norm.match(/\d+/g) || []).map(n => parseInt(n, 10)).filter(n => n >= 1 && n <= 24);
           if (nums.length >= 2 && nums.length <= 3) {
             const key = nums.join("-");
             if (!seen.has(key)) { seen.add(key); patterns.push(nums); }
@@ -1390,7 +1551,7 @@
 
         const uniqueStrokes = [...new Set(patterns.flat())].sort((a, b) => a - b);
         const kanjiDictLines = uniqueStrokes.map(st => {
-          const list = getKanjiCandidatesForStroke(st, batchGender, true);
+          const list = getKanjiCandidatesForStroke(st, batchGender, batchCommonOnly);
           return `・${st}画：【 ${list.map(k => k.char).join("・")} 】`;
         });
 
@@ -1407,9 +1568,7 @@
           ``,
           `【使用してよい漢字リスト（各画数ごとに、以下の漢字の中だけを使ってください）】`,
           ...kanjiDictLines,
-          batchKw ? `
-【希望条件】
-・「${batchKw}」の読みや漢字を優先して取り入れてください。` : null,
+          batchKw ? `\n【希望条件】\n・「${batchKw}」の読みや漢字を優先して取り入れてください。` : null,
           ``,
           `【お願い】`,
           `・上記の漢字リスト以外の漢字は1文字も使わないでください。`,
@@ -1426,7 +1585,6 @@
         }
         const batchKw = (document.getElementById("batchKanaFilterInput").value || "").trim();
 
-        // まとめAIプロンプト表示
         const aiCard = document.getElementById("batchAiCard");
         aiCard.style.display = "block";
         document.getElementById("batchAiPromptOutput").value = buildBatchAiPrompt(patterns);
@@ -1474,6 +1632,8 @@
             document.getElementById("s2").value = parts[1] || "";
             document.getElementById("s3").value = parts[2] || "";
             document.getElementById("kanaFilterInput").value = batchKw;
+            commonOnly = batchCommonOnly;
+            document.getElementById("commonOnlyCheck").checked = commonOnly;
             if (batchGender !== "all") {
               currentGender = batchGender;
               document.querySelectorAll("#genderChips .chip").forEach(c => c.classList.toggle("active", c.dataset.gender === currentGender));
@@ -1486,12 +1646,12 @@
       }
 
       /* =======================================================================
-       * 7. 漢字辞典タブ
+       * 8. 漢字辞典タブ＆カスタム漢字追加・定番管理
        * ======================================================================= */
       function initDictChips() {
         const wrap = document.getElementById("dictStrokeChips");
         let html = `<button type="button" class="chip active" data-ds="all">すべて</button>`;
-        for (let st = 1; st <= 22; st++) {
+        for (let st = 1; st <= 24; st++) {
           const cnt = (KANJI_BY_STROKE.get(st) || []).length;
           if (cnt > 0) html += `<button type="button" class="chip" data-ds="${st}">${st}画</button>`;
         }
@@ -1500,6 +1660,7 @@
           const btn = e.target.closest(".chip");
           if (!btn) return;
           dictStrokeFilter = btn.dataset.ds;
+          dictShownLimit = 90;
           wrap.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
           renderDict();
         });
@@ -1517,34 +1678,115 @@
           if (kw && !k.char.includes(kw) && !k.reading.includes(kw) && !k.meaning.includes(kw)) continue;
           list.push(k);
         }
-        list.sort((a, b) => a.strokes - b.strokes);
-        document.getElementById("dictCountBadge").textContent = `${list.length}字`;
+        list.sort((a, b) => (a.strokes - b.strokes) || (b.isCustom - a.isCustom) || (b.isCommon - a.isCommon));
+        document.getElementById("dictCountBadge").textContent = `${list.length.toLocaleString()}字`;
         const grid = document.getElementById("dictGrid");
+        const moreWrap = document.getElementById("dictMoreWrap");
+
         if (!list.length) {
           grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">条件に一致する漢字がありません。</div>`;
+          moreWrap.style.display = "none";
           return;
         }
-        grid.innerHTML = list.map(k => {
+
+        const slice = list.slice(0, dictShownLimit);
+        grid.innerHTML = slice.map(k => {
           const g = genderLabel(k.gender);
           return `
             <div class="dict-card">
               <div class="dict-head">
                 <span class="dict-char">${escapeHtml(k.char)}</span>
-                <span class="badge badge-stroke">${k.strokes}画</span>
+                <div style="display:flex; gap:4px; align-items:center;">
+                  <button type="button" class="star-btn ${k.isCommon ? "on" : ""}" data-toggle-common="${escapeHtml(k.char)}">${k.isCommon ? "★定番" : "☆定番"}</button>
+                  <span class="badge badge-stroke">${k.strokes}画</span>
+                </div>
               </div>
               <div class="dict-read">${escapeHtml(k.reading)}</div>
               <div class="dict-mean">${escapeHtml(k.meaning)}</div>
               <div class="badge-row" style="margin-top:auto; padding-top:4px;">
                 <span class="badge ${g.cls}">${g.text}</span>
                 ${k.isSym ? `<span class="badge badge-sym">対称</span>` : ""}
+                ${k.isCustom ? `<button type="button" class="star-btn" style="color:var(--danger); margin-left:auto;" data-del-custom="${escapeHtml(k.char)}">削除</button>` : ""}
               </div>
             </div>
           `;
         }).join("");
+
+        if (list.length > dictShownLimit) {
+          moreWrap.style.display = "block";
+          document.getElementById("dictMoreBtn").textContent = `さらに表示する（残り ${list.length - dictShownLimit}字）`;
+        } else {
+          moreWrap.style.display = "none";
+        }
       }
 
+      document.getElementById("dictGrid").addEventListener("click", e => {
+        const starBtn = e.target.closest("[data-toggle-common]");
+        if (starBtn) {
+          const ch = starBtn.dataset.toggleCommon;
+          const k = KANJI_MAP.get(ch);
+          if (k) {
+            commonOverrides[ch] = !k.isCommon;
+            saveJson(COMMON_OVERRIDE_KEY, commonOverrides);
+            rebuildMasterIndex();
+            renderDict();
+            renderSearchResults(false);
+            showToast(`「${ch}」を${commonOverrides[ch] ? "定番漢字に設定" : "定番から解除"}しました`);
+          }
+          return;
+        }
+        const delBtn = e.target.closest("[data-del-custom]");
+        if (delBtn) {
+          const ch = delBtn.dataset.delCustom;
+          customKanjiList = customKanjiList.filter(x => x.char !== ch);
+          saveJson(CUSTOM_KANJI_KEY, customKanjiList);
+          rebuildMasterIndex();
+          initDictChips();
+          renderDict();
+          renderSearchResults(false);
+          showToast(`追加漢字「${ch}」を削除しました`);
+        }
+      });
+
+      document.getElementById("addCustomKanjiBtn").addEventListener("click", () => {
+        const ch = (document.getElementById("addCharInput").value || "").trim();
+        const st = parseInt(document.getElementById("addStrokeInput").value, 10);
+        const rd = (document.getElementById("addReadInput").value || "").trim() || "人名用";
+        const mn = (document.getElementById("addMeanInput").value || "").trim() || "良い意味・希望";
+        const gd = document.getElementById("addGenderSelect").value;
+
+        if (!ch || Array.from(ch).length !== 1) {
+          showToast("追加する漢字を1文字入力してください");
+          return;
+        }
+        if (!Number.isFinite(st) || st < 1 || st > 30) {
+          showToast("画数を1〜30の数字で入力してください");
+          return;
+        }
+
+        const idx = customKanjiList.findIndex(x => x.char === ch);
+        const newObj = { char: ch, strokes: st, reading: rd, meaning: mn, gender: gd };
+        if (idx >= 0) customKanjiList[idx] = newObj;
+        else customKanjiList.unshift(newObj);
+
+        commonOverrides[ch] = true;
+        saveJson(CUSTOM_KANJI_KEY, customKanjiList);
+        saveJson(COMMON_OVERRIDE_KEY, commonOverrides);
+
+        document.getElementById("addCharInput").value = "";
+        document.getElementById("addStrokeInput").value = "";
+        document.getElementById("addReadInput").value = "";
+        document.getElementById("addMeanInput").value = "";
+
+        rebuildMasterIndex();
+        initDictChips();
+        renderDict();
+        renderSearchResults(false);
+        showToast(`「${ch}（${st}画）」を辞典と定番リストに追加しました`);
+      });
+
       /* =======================================================================
-       * 8. お気に入りタブ
+       * 9. お気に入りタブ
        * ======================================================================= */
       function renderFavorites() {
         const container = document.getElementById("favoritesList");
@@ -1582,7 +1824,8 @@
           btn.addEventListener("click", () => {
             const idx = parseInt(btn.dataset.delFav, 10);
             const removed = favorites.splice(idx, 1)[0];
-            saveFavorites();
+            saveJson(FAV_KEY, favorites);
+            updateFavBadge();
             renderFavorites();
             renderSearchResults(false);
             if (removed) showToast(`「${removed.name}」を削除しました`);
@@ -1591,13 +1834,13 @@
         container.querySelectorAll("[data-memo-idx]").forEach(inp => {
           inp.addEventListener("input", () => {
             const idx = parseInt(inp.dataset.memoIdx, 10);
-            if (favorites[idx]) { favorites[idx].memo = inp.value; saveFavorites(); }
+            if (favorites[idx]) { favorites[idx].memo = inp.value; saveJson(FAV_KEY, favorites); }
           });
         });
       }
 
       /* =======================================================================
-       * 9. イベント登録・初期化
+       * 10. イベント登録・初期化
        * ======================================================================= */
       function switchTab(tabName) {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
@@ -1620,7 +1863,7 @@
         btn.addEventListener("click", () => {
           const id = btn.dataset.target;
           const input = document.getElementById(id);
-          const maxVal = id === "totalStroke" ? 50 : 22;
+          const maxVal = id === "totalStroke" ? 60 : 24;
           const minVal = id === "totalStroke" ? 2 : 1;
           const delta = parseInt(btn.dataset.delta, 10);
           const current = parseInt(input.value, 10);
@@ -1680,6 +1923,11 @@
         if (document.getElementById("batchInput").value.trim()) runBatchSearch(true);
       });
 
+      document.getElementById("batchCommonOnlyCheck").addEventListener("change", e => {
+        batchCommonOnly = e.target.checked;
+        if (document.getElementById("batchInput").value.trim()) runBatchSearch(true);
+      });
+
       document.getElementById("searchBtn").addEventListener("click", () => renderSearchResults());
       document.getElementById("loadMoreBtn").addEventListener("click", () => {
         shownCount += 30;
@@ -1688,9 +1936,9 @@
 
       document.getElementById("clearSearchBtn").addEventListener("click", () => {
         ["s1", "s2", "s3", "totalStroke", "kanaFilterInput"].forEach(id => document.getElementById(id).value = "");
-        currentGender = "all"; currentTag = "all"; symOnly = false; commonOnly = true; totalLenFilter = "all";
+        currentGender = "all"; currentTag = "all"; symOnly = false; commonOnly = false; totalLenFilter = "all";
         document.getElementById("symOnlyCheck").checked = false;
-        document.getElementById("commonOnlyCheck").checked = true;
+        document.getElementById("commonOnlyCheck").checked = false;
         document.querySelectorAll("#genderChips .chip").forEach(c => c.classList.toggle("active", c.dataset.gender === "all"));
         document.querySelectorAll("#tagChips .chip").forEach(c => c.classList.toggle("active", c.dataset.tag === "all"));
         document.querySelectorAll("#totalLenChips .chip").forEach(c => c.classList.toggle("active", c.dataset.len === "all"));
@@ -1710,7 +1958,7 @@
       document.getElementById("copyUrlBtn").addEventListener("click", () => {
         const params = new URLSearchParams();
         if (searchMode === "total") {
-          const tt = parseInputNum("totalStroke", 50);
+          const tt = parseInputNum("totalStroke", 60);
           if (tt) params.set("t", tt);
         } else {
           const strokes = getStrokeInputs().filter(v => v !== null);
@@ -1728,7 +1976,7 @@
         const found = NAMES.find(n => n.name === name);
         if (found) {
           toggleFavorite(found);
-          if (document.getElementById("tab-batch").classList.contains("active")) runBatchSearch();
+          if (document.getElementById("tab-batch").classList.contains("active")) runBatchSearch(true);
         }
       });
 
@@ -1737,27 +1985,36 @@
         document.getElementById("batchInput").value = "";
         document.getElementById("batchKanaFilterInput").value = "";
         batchGender = "all";
+        batchCommonOnly = false;
+        document.getElementById("batchCommonOnlyCheck").checked = false;
         document.querySelectorAll("#batchGenderChips .chip").forEach(c => c.classList.toggle("active", c.dataset.gender === "all"));
         document.getElementById("batchResultCard").style.display = "none";
         document.getElementById("batchAiCard").style.display = "none";
       });
       document.getElementById("insertSampleBatchBtn").addEventListener("click", () => {
         document.getElementById("batchInput").value = "9-12\n11-4\n12-6\n6-2-9\n17-8";
-        runBatchSearch();
+        runBatchSearch(false);
       });
 
-      document.getElementById("dictSearchInput").addEventListener("input", renderDict);
-      document.getElementById("dictSymOnly").addEventListener("change", renderDict);
-      document.getElementById("dictCommonOnly").addEventListener("change", renderDict);
+      document.getElementById("dictSearchInput").addEventListener("input", () => { dictShownLimit = 90; renderDict(); });
+      document.getElementById("dictSymOnly").addEventListener("change", () => { dictShownLimit = 90; renderDict(); });
+      document.getElementById("dictCommonOnly").addEventListener("change", () => { dictShownLimit = 90; renderDict(); });
+      document.getElementById("dictMoreBtn").addEventListener("click", () => { dictShownLimit += 90; renderDict(); });
 
       document.getElementById("exportFavBtn").addEventListener("click", () => {
-        const blob = new Blob([JSON.stringify(favorites, null, 2)], { type: "application/json" });
+        const backupObj = {
+          version: 2,
+          favorites,
+          customKanjiList,
+          commonOverrides
+        };
+        const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: "application/json" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = `naming-favorites-${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `naming-backup-${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
         URL.revokeObjectURL(a.href);
-        showToast("JSONファイルを書き出しました");
+        showToast("バックアップJSONを書き出しました");
       });
       document.getElementById("importFavBtn").addEventListener("click", () => document.getElementById("importFavFile").click());
       document.getElementById("importFavFile").addEventListener("change", e => {
@@ -1767,25 +2024,41 @@
         reader.onload = () => {
           try {
             const parsed = JSON.parse(reader.result);
-            if (!Array.isArray(parsed)) throw new Error();
-            favorites = parsed;
-            saveFavorites();
+            if (Array.isArray(parsed)) {
+              favorites = parsed;
+            } else if (parsed && typeof parsed === "object") {
+              if (Array.isArray(parsed.favorites)) favorites = parsed.favorites;
+              if (Array.isArray(parsed.customKanjiList)) customKanjiList = parsed.customKanjiList;
+              if (parsed.commonOverrides && typeof parsed.commonOverrides === "object") commonOverrides = parsed.commonOverrides;
+            } else {
+              throw new Error();
+            }
+            saveJson(FAV_KEY, favorites);
+            saveJson(CUSTOM_KANJI_KEY, customKanjiList);
+            saveJson(COMMON_OVERRIDE_KEY, commonOverrides);
+            rebuildMasterIndex();
+            initDictChips();
+            updateFavBadge();
             renderFavorites();
+            renderDict();
             renderSearchResults(false);
-            showToast(`${favorites.length}件のお気に入りを復元しました`);
-          } catch { showToast("JSONファイルの形式が正しくありません"); }
+            showToast(`復元完了（保存${favorites.length}件・追加漢字${customKanjiList.length}字）`);
+          } catch {
+            showToast("JSONファイルの形式が正しくありません");
+          }
         };
         reader.readAsText(file);
         e.target.value = "";
       });
       document.getElementById("clearFavBtn").addEventListener("click", () => {
         if (!favorites.length) return;
-        if (confirm("保存済みのお気に入りをすべて削除しますか？")) {
+        if (confirm("保存済みのお気に入り候補をすべて削除しますか？（追加漢字は残ります）")) {
           favorites = [];
-          saveFavorites();
+          saveJson(FAV_KEY, favorites);
+          updateFavBadge();
           renderFavorites();
           renderSearchResults(false);
-          showToast("すべて削除しました");
+          showToast("保存候補をすべて削除しました");
         }
       });
 
@@ -1795,9 +2068,9 @@
         const s = params.get("s");
         if (t) {
           const n = parseInt(t, 10);
-          if (n >= 2 && n <= 50) { setSearchMode("total"); document.getElementById("totalStroke").value = n; }
+          if (n >= 2 && n <= 60) { setSearchMode("total"); document.getElementById("totalStroke").value = n; }
         } else if (s) {
-          const parts = s.split(/[-,_ ]+/).map(n => parseInt(n, 10)).filter(n => n >= 1 && n <= 22);
+          const parts = s.split(/[-,_ ]+/).map(n => parseInt(n, 10)).filter(n => n >= 1 && n <= 24);
           if (parts[0]) document.getElementById("s1").value = parts[0];
           if (parts[1]) document.getElementById("s2").value = parts[1];
           if (parts[2]) document.getElementById("s3").value = parts[2];
@@ -1809,6 +2082,7 @@
         }
       }
 
+      rebuildMasterIndex();
       updateFavBadge();
       initDictChips();
       applyUrlParams();
