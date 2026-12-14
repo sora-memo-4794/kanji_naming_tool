@@ -21,8 +21,9 @@
       --girl-bg: #faedf0;
       --neutral: #7d689e;
       --neutral-bg: #f1edf8;
-      --auto-bg: #f6f3fb;
-      --auto-border: #dfd6ee;
+      --ai-bg: #f3f7f9;
+      --ai-border: #cfe0ea;
+      --ai-accent: #2f6684;
       --danger: #c75b5b;
       --radius: 14px;
       --shadow: 0 2px 10px rgba(44, 42, 41, 0.05);
@@ -122,6 +123,10 @@
       padding: 15px;
       margin-bottom: 14px;
       box-shadow: var(--shadow);
+    }
+    .ai-card {
+      background: var(--ai-bg);
+      border: 1px solid var(--ai-border);
     }
     .section-title {
       font-size: 0.95rem;
@@ -253,13 +258,18 @@
       background: var(--bg);
       color: var(--text);
     }
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 8px;
+    }
     .toggle-row {
       display: flex;
       align-items: center;
       gap: 8px;
       font-size: 0.8rem;
       color: var(--text);
-      margin-top: 6px;
       cursor: pointer;
       user-select: none;
     }
@@ -286,9 +296,25 @@
     }
     .btn-primary { background: var(--primary); color: #fff; flex: 1; min-width: 140px; }
     .btn-primary:active { background: var(--primary-dark); }
+    .btn-ai { background: var(--ai-accent); color: #fff; flex: 1; min-width: 180px; }
+    .btn-ai:active { opacity: 0.9; }
     .btn-sub { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
-    .btn-sm { padding: 5px 10px; font-size: 0.76rem; border-radius: 8px; }
+    .btn-sm { padding: 6px 10px; font-size: 0.76rem; border-radius: 8px; }
     .btn-danger { background: #fdf0f0; color: var(--danger); border: 1px solid #f0d0d0; }
+
+    .prompt-box {
+      width: 100%;
+      min-height: 138px;
+      background: var(--surface);
+      border: 1px solid var(--ai-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: var(--text);
+      font-family: inherit;
+      resize: vertical;
+    }
 
     .summary-bar {
       display: flex;
@@ -315,10 +341,6 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-    }
-    .name-card.auto-card {
-      background: var(--auto-bg);
-      border-color: var(--auto-border);
     }
     .name-top {
       display: flex;
@@ -377,7 +399,6 @@
     .badge-stroke { background: var(--surface-soft); color: var(--text-sub); }
     .badge-tag { background: var(--primary-light); color: var(--primary-dark); font-weight: 600; }
     .badge-sym { background: #fdf5e6; color: #9c6b1c; }
-    .badge-auto { background: #ece4f7; color: #5f4785; }
 
     .kanji-breakdown {
       font-size: 0.75rem;
@@ -634,7 +655,7 @@
 
         <!-- 合計画数入力 -->
         <div id="totalModeBox" style="display:none;">
-          <p class="hint">名前の合計画数（地格）だけで、収録辞典から当てはまる名前を一気に探せます。</p>
+          <p class="hint">名前の合計画数（地格）だけで、厳選辞典から当てはまる名前を一気に探せます。</p>
           <div class="total-inputs">
             <div class="stroke-box">
               <label for="totalStroke">合計画数（地格）</label>
@@ -683,21 +704,40 @@
           <input type="text" id="kanaFilterInput" class="text-input" placeholder="例：はる、ゆい、と、翔 など" />
         </div>
 
-        <label class="toggle-row">
-          <input type="checkbox" id="symOnlyCheck" />
-          <span>左右対称の漢字を含む名前だけに絞る</span>
-        </label>
+        <div class="toggle-list">
+          <label class="toggle-row">
+            <input type="checkbox" id="commonOnlyCheck" checked />
+            <span><strong>名付け定番の漢字のみ</strong>を使う（珍しい漢字を省く）</span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="symOnlyCheck" />
+            <span>左右対称の漢字を含む候補だけに絞る</span>
+          </label>
+        </div>
 
         <div class="action-row">
-          <button type="button" class="btn btn-primary" id="searchBtn">この条件で提案を表示</button>
-          <button type="button" class="btn btn-sub" id="copyUrlBtn">条件URLをコピー</button>
+          <button type="button" class="btn btn-primary" id="searchBtn">検索・プロンプトを更新</button>
+          <button type="button" class="btn btn-sub" id="copyUrlBtn">条件URLコピー</button>
         </div>
       </div>
 
-      <!-- 結果A：厳選名前辞典 -->
+      <!-- 結果A：AI相談用プロンプト作成（自動生成の代わりにGeminiへ渡す） -->
+      <div class="card ai-card" id="aiPromptCard">
+        <div class="section-title">
+          <span style="color:var(--ai-accent);">AI（Gemini）相談用プロンプト</span>
+          <span class="strict-badge" id="aiKanjiCountBadge">完全一致漢字を自動抽出</span>
+        </div>
+        <p class="hint">入力した画数に当てはまる「新旧完全一致漢字」だけを自動で抜き出しました。コピーしてGeminiに貼り付けると、違和感のない自然な名前を提案してもらえます。</p>
+        <textarea id="aiPromptOutput" class="prompt-box" readonly></textarea>
+        <div class="action-row">
+          <button type="button" class="btn btn-ai" id="copyAiPromptBtn">このプロンプトをコピー</button>
+        </div>
+      </div>
+
+      <!-- 結果B：ハズレなし厳選辞典 -->
       <div class="card">
         <div class="section-title">
-          <span>おすすめ名前候補（厳選辞典）</span>
+          <span>厳選名前辞典（実在・定番名のみ）</span>
           <span id="resultCountText" class="strict-badge">0件</span>
         </div>
         <div class="summary-bar" id="searchSummaryBar"></div>
@@ -707,22 +747,12 @@
         </div>
       </div>
 
-      <!-- 結果B：自動組み合わせ提案 -->
-      <div class="card" id="autoSuggestCard" style="display:none;">
-        <div class="section-title">
-          <span>自動組み合わせ提案（辞典以外の候補）</span>
-          <span id="autoCountBadge" class="strict-badge">0件</span>
-        </div>
-        <p class="hint">入力した画数の完全一致漢字から、頭文字・止め字の相性と読みやすさをもとに自動生成した追加候補です。</p>
-        <div id="autoResults" class="name-grid"></div>
-      </div>
-
       <!-- 結果C：漢字組み合わせパレット -->
       <div class="card" id="paletteCard">
         <div class="section-title">
-          <span>完全一致漢字パレット（自由に組み合わせ）</span>
+          <span>完全一致漢字パレット（自分で組み合わせ）</span>
         </div>
-        <p class="hint">指定した画数の完全一致漢字をすべて表示します。タップしてオリジナルの名前を組み立て・保存できます。</p>
+        <p class="hint">指定した画数の完全一致漢字を桁ごとに並べています。タップして好きな組み合わせを試せます。</p>
         <div id="paletteArea"></div>
       </div>
     </section>
@@ -751,9 +781,21 @@
         </div>
       </div>
 
+      <!-- 複数パターンまとめてAI相談 -->
+      <div class="card ai-card" id="batchAiCard" style="display:none;">
+        <div class="section-title">
+          <span style="color:var(--ai-accent);">全パターンまとめてAI相談プロンプト</span>
+        </div>
+        <p class="hint">入力した全パターンの完全一致漢字をまとめて抽出したプロンプトです。一番自然な名前が出る画数をGeminiに選んでもらえます。</p>
+        <textarea id="batchAiPromptOutput" class="prompt-box" readonly></textarea>
+        <div class="action-row">
+          <button type="button" class="btn btn-ai" id="copyBatchAiPromptBtn">まとめて相談用プロンプトをコピー</button>
+        </div>
+      </div>
+
       <div class="card" id="batchResultCard" style="display:none;">
         <div class="section-title">
-          <span>照合結果</span>
+          <span>厳選辞典の照合結果</span>
           <span id="batchCountBadge" class="strict-badge"></span>
         </div>
         <div id="batchResults"></div>
@@ -776,10 +818,16 @@
           <span class="filter-label">読み・漢字・意味で検索</span>
           <input type="text" id="dictSearchInput" class="text-input" placeholder="例：はる、光、空、音 など" />
         </div>
-        <label class="toggle-row">
-          <input type="checkbox" id="dictSymOnly" />
-          <span>左右対称の漢字だけ表示</span>
-        </label>
+        <div class="toggle-list">
+          <label class="toggle-row">
+            <input type="checkbox" id="dictCommonOnly" checked />
+            <span><strong>名付け定番の漢字のみ</strong>表示する</span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="dictSymOnly" />
+            <span>左右対称の漢字だけ表示</span>
+          </label>
+        </div>
       </div>
       <div class="card">
         <div id="dictGrid" class="dict-grid"></div>
@@ -808,7 +856,6 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- 分離されたデータファイルを読み込み -->
   <script src="kanji.js"></script>
   <script src="names.js"></script>
   <script>
@@ -829,16 +876,24 @@
       const KANJI_BY_STROKE = new Map();
 
       for (const row of RAW_KANJI) {
-        const [char, strokes, reading, meaning, gCode, pos, tags, sym] = row;
+        const [char, strokes, reading, meaning, gCode, tags, sym, isCommon] = row;
         const gender = gCode === "b" ? "boy" : gCode === "g" ? "girl" : "neutral";
-        const item = { char, strokes, reading, meaning, gender, pos, tags: tags || [], isSym: !!sym };
+        const item = {
+          char,
+          strokes,
+          reading,
+          meaning,
+          gender,
+          tags: tags || [],
+          isSym: !!sym,
+          isCommon: isCommon === undefined ? true : !!isCommon
+        };
         KANJI_MAP.set(char, item);
         if (!KANJI_BY_STROKE.has(strokes)) KANJI_BY_STROKE.set(strokes, []);
         KANJI_BY_STROKE.get(strokes).push(item);
       }
 
       const NAMES = [];
-      const NAME_SET = new Set();
       for (const row of RAW_NAMES) {
         const [name, kana, gender, tags] = row;
         const chars = Array.from(name);
@@ -847,29 +902,30 @@
         const strokes = kanjiObjs.map(k => k.strokes);
         const total = strokes.reduce((a, b) => a + b, 0);
         const hasSym = kanjiObjs.some(k => k.isSym);
-        NAMES.push({ name, kana, gender, tags: tags || [], chars, kanjiObjs, strokes, total, hasSym });
-        NAME_SET.add(name);
+        const allCommon = kanjiObjs.every(k => k.isCommon);
+        NAMES.push({ name, kana, gender, tags: tags || [], chars, kanjiObjs, strokes, total, hasSym, allCommon });
       }
 
+      const commonCount = Array.from(KANJI_MAP.values()).filter(k => k.isCommon).length;
       document.getElementById("masterStatBadge").textContent =
-        `完全一致漢字 ${KANJI_MAP.size}字 / 辞典 ${NAMES.length.toLocaleString()}件`;
+        `完全一致漢字 ${KANJI_MAP.size}字（定番${commonCount}字）`;
 
       /* =======================================================================
        * 2. 状態管理・お気に入り
        * ======================================================================= */
       const FAV_KEY = "strict_kanji_naming_favorites_v2";
       let favorites = loadFavorites();
-      let searchMode = "each"; // 'each' | 'total'
+      let searchMode = "each";
       let totalLenFilter = "all";
       let currentGender = "all";
       let currentTag = "all";
+      let commonOnly = true;
       let symOnly = false;
       let batchGender = "all";
       let dictStrokeFilter = "all";
       let paletteSelection = [null, null, null];
       let currentMatches = [];
       let shownCount = 30;
-      let latestAutoMap = new Map();
 
       function loadFavorites() {
         try {
@@ -926,7 +982,28 @@
         el.textContent = msg;
         el.classList.add("show");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      async function copyTextSafe(text, successMsg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(successMsg);
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand("copy");
+            showToast(successMsg);
+          } catch {
+            prompt("以下をコピーしてください", text);
+          }
+          document.body.removeChild(ta);
+        }
       }
 
       function genderLabel(g) {
@@ -935,8 +1012,106 @@
         return { text: "中性", cls: "badge-neutral" };
       }
 
+      function matchGenderForKanji(k, gender) {
+        if (gender === "all") return true;
+        if (gender === "boy") return k.gender !== "girl";
+        if (gender === "girl") return k.gender !== "boy";
+        return k.gender === "neutral";
+      }
+
+      function getKanjiCandidatesForStroke(st, gender, onlyCommon) {
+        const all = KANJI_BY_STROKE.get(st) || [];
+        let list = all.filter(k => (!onlyCommon || k.isCommon) && matchGenderForKanji(k, gender));
+        if (!list.length && onlyCommon) {
+          list = all.filter(k => matchGenderForKanji(k, gender));
+        }
+        return list.length ? list : all;
+      }
+
       /* =======================================================================
-       * 3. 検索ロジック
+       * 3. AI（Gemini）相談用プロンプト自動生成
+       * ======================================================================= */
+      function buildAiPrompt() {
+        const genderText = currentGender === "boy" ? "男の子"
+          : currentGender === "girl" ? "女の子"
+          : currentGender === "neutral" ? "男女どちらでも使える中性的な"
+          : "男の子・女の子（性別指定なし）";
+
+        const extraNotes = [];
+        if (currentTag !== "all") extraNotes.push(`雰囲気は「${currentTag}」のイメージを優先`);
+        if (symOnly) extraNotes.push("左右対称の漢字を含む名前を優先");
+        const kw = document.getElementById("kanaFilterInput").value.trim();
+        if (kw) extraNotes.push(`「${kw}」の読みや漢字を活かす`);
+
+        if (searchMode === "total") {
+          const tt = parseInputNum("totalStroke", 50);
+          if (!tt) {
+            return "※ 上の入力欄に画数を入れると、その画数に当てはまる「新旧完全一致漢字」を自動抽出したAI相談用プロンプトがここに作成されます。";
+          }
+          const sampleKanji = Array.from(KANJI_MAP.values())
+            .filter(k => k.strokes < tt && (!commonOnly || k.isCommon) && matchGenderForKanji(k, currentGender))
+            .map(k => `${k.char}(${k.strokes}画)`);
+          return [
+            `新字体・旧字体・康熙字典のすべてで画数が完全一致する漢字だけを使って、${genderText}の名前を15個提案してください。`,
+            ``,
+            `【条件】`,
+            `・名前の文字数：${totalLenFilter === "all" ? "2文字または3文字" : totalLenFilter + "文字"}`,
+            `・名前の合計画数（地格）：ちょうど ${tt}画 になる組み合わせ`,
+            `・使用してよい漢字（これ以外の漢字は使わないでください）：`,
+            sampleKanji.join("、"),
+            extraNotes.length ? `・希望条件：${extraNotes.join("／")}` : null,
+            ``,
+            `【お願い】`,
+            `・実際に名付けで使われる自然で呼びやすい名前だけを厳選してください（不自然な造語は除外）。`,
+            `・各候補について「名前（ふりがな）・各漢字の画数と合計・意味やイメージ」を分かりやすく教えてください。`
+          ].filter(v => v !== null).join("\n");
+        }
+
+        const [s1, s2, s3] = getStrokeInputs();
+        if (s1 === null && s2 === null && s3 === null) {
+          return "※ 上の入力欄に1文字目・2文字目（・3文字目）の画数を入れると、それぞれの画数に当てはまる「新旧完全一致漢字」を抜き出したAI相談用プロンプトがここに作成されます。";
+        }
+
+        const charLen = s3 !== null ? 3 : 2;
+        const lines = [
+          `新字体・旧字体・康熙字典のすべてで画数が完全一致する漢字だけを使って、${genderText}の${charLen}文字の名前を15個提案してください。`,
+          ``,
+          `【使用してよい漢字リスト（各文字、指定した漢字の中だけから選んでください）】`
+        ];
+
+        const slots = s3 !== null ? [s1, s2, s3] : [s1, s2];
+        slots.forEach((st, idx) => {
+          if (st !== null) {
+            const list = getKanjiCandidatesForStroke(st, currentGender, commonOnly);
+            const charsStr = list.length ? list.map(k => k.char).join("・") : "（該当漢字なし）";
+            lines.push(`・${idx + 1}文字目（${st}画）：【 ${charsStr} 】`);
+          } else {
+            const anyList = Array.from(KANJI_MAP.values())
+              .filter(k => (!commonOnly || k.isCommon) && matchGenderForKanji(k, currentGender))
+              .slice(0, 80)
+              .map(k => `${k.char}(${k.strokes})`)
+              .join("・");
+            lines.push(`・${idx + 1}文字目（画数自由・以下から選択）：【 ${anyList} 】`);
+          }
+        });
+
+        if (extraNotes.length) {
+          lines.push(`・希望条件：${extraNotes.join("／")}`);
+        }
+
+        lines.push(
+          ``,
+          `【お願い】`,
+          `・上記の漢字リスト以外の漢字は1文字も使わないでください。`,
+          `・無理に漢字を繋げた不自然な造語は避け、実際に名付けで好まれる自然な響き・意味の名前だけを厳選してください。`,
+          `・各候補について「名前（ふりがな）・画数内訳・漢字の意味や魅力」を教えてください。`
+        );
+
+        return lines.join("\n");
+      }
+
+      /* =======================================================================
+       * 4. 検索ロジック＆描画
        * ======================================================================= */
       function parseInputNum(id, maxVal = 22) {
         const v = document.getElementById(id).value.trim();
@@ -949,7 +1124,7 @@
         return [parseInputNum("s1", 22), parseInputNum("s2", 22), parseInputNum("s3", 22)];
       }
 
-      function filterNames(strokesArr, gender, tag, requireSym, keyword, mode = "each") {
+      function filterNames(strokesArr, gender, tag, requireSym, requireCommon, keyword, mode = "each") {
         const kw = (keyword || "").trim();
         const totalTarget = mode === "total" ? parseInputNum("totalStroke", 50) : null;
         const [s1, s2, s3] = strokesArr;
@@ -964,6 +1139,7 @@
           }
           if (tag !== "all" && !item.tags.includes(tag)) return false;
           if (requireSym && !item.hasSym) return false;
+          if (requireCommon && !item.allCommon) return false;
           if (kw && !item.kana.includes(kw) && !item.name.includes(kw)) return false;
 
           if (mode === "total") {
@@ -990,120 +1166,6 @@
         });
       }
 
-      /* =======================================================================
-       * 4. 自動組み合わせ提案エンジン（辞典外の珍しい画数にも対応）
-       * ======================================================================= */
-      const POPULAR_BOY_LAST = new Set(["太","斗","人","翔","輝","樹","介","輔","平","一","大","馬","磨","司","吾","也","哉","晴","貴","明","和","志","生","丞","士","丈","希","誠","聖"]);
-      const POPULAR_GIRL_LAST = new Set(["奈","乃","音","香","佳","美","帆","羽","織","咲","紗","愛","衣","月","里","梨","子","希","結","優","夏","果","歌","鈴","翠","麗","雛","南"]);
-      const POPULAR_MID_3 = new Set(["乃","希","衣","里","梨","美","奈","太","大","希","生","由","友","優","香","佳","日"]);
-
-      function matchGenderForKanji(k, gender) {
-        if (gender === "all") return true;
-        if (gender === "boy") return k.gender !== "girl";
-        if (gender === "girl") return k.gender !== "boy";
-        return k.gender === "neutral";
-      }
-
-      function generateAutoSuggestions(strokesArr, gender, tag, requireSym, keyword) {
-        const [s1, s2, s3] = strokesArr;
-        if (s1 === null || s2 === null) return [];
-        const isThree = s3 !== null;
-        const list1 = (KANJI_BY_STROKE.get(s1) || []).filter(k => k.pos !== "l" && matchGenderForKanji(k, gender));
-        const list2 = (KANJI_BY_STROKE.get(s2) || []).filter(k => matchGenderForKanji(k, gender));
-        const list3 = isThree ? (KANJI_BY_STROKE.get(s3) || []).filter(k => k.pos !== "f" && matchGenderForKanji(k, gender)) : [];
-
-        if (!list1.length || !list2.length || (isThree && !list3.length)) return [];
-
-        const kw = (keyword || "").trim();
-        const candidates = [];
-
-        function scoreKanji(k, isLast) {
-          let sc = 0;
-          if (k.gender === gender) sc += 3;
-          else if (k.gender === "neutral") sc += 2;
-          if (tag !== "all" && k.tags.includes(tag)) sc += 3;
-          if (isLast) {
-            if (gender === "boy" && POPULAR_BOY_LAST.has(k.char)) sc += 6;
-            else if (gender === "girl" && POPULAR_GIRL_LAST.has(k.char)) sc += 6;
-            else if (gender === "all" && (POPULAR_BOY_LAST.has(k.char) || POPULAR_GIRL_LAST.has(k.char))) sc += 4;
-          }
-          return sc;
-        }
-
-        const top1 = [...list1].sort((a, b) => scoreKanji(b, false) - scoreKanji(a, false)).slice(0, 14);
-        const top2 = [...list2].sort((a, b) => scoreKanji(b, !isThree) - scoreKanji(a, !isThree)).slice(0, isThree ? 8 : 14);
-        const top3 = isThree ? [...list3].sort((a, b) => scoreKanji(b, true) - scoreKanji(a, true)).slice(0, 10) : [];
-
-        const pushCand = (objs, bonus) => {
-          const name = objs.map(o => o.char).join("");
-          if (NAME_SET.has(name)) return; // 辞典収録済みは重複表示しない
-          if (new Set(objs.map(o => o.char)).size !== objs.length) return;
-          const hasSym = objs.some(o => o.isSym);
-          if (requireSym && !hasSym) return;
-          const tags = [...new Set(objs.flatMap(o => o.tags))].slice(0, 2);
-          if (tag !== "all" && !tags.includes(tag)) return;
-
-          const kana = objs.map(o => o.reading.split("・")[0]).join("");
-          if (kw && !kana.includes(kw) && !name.includes(kw)) return;
-
-          // 性別判定
-          let g = gender;
-          if (g === "all") {
-            const hasB = objs.some(o => o.gender === "boy");
-            const hasG = objs.some(o => o.gender === "girl");
-            if (hasB && !hasG) g = "boy";
-            else if (hasG && !hasB) g = "girl";
-            else g = "neutral";
-          }
-          // 男女ミスマッチ抑制（all時）
-          if (gender === "all") {
-            const bCnt = objs.filter(o => o.gender === "boy").length;
-            const gCnt = objs.filter(o => o.gender === "girl").length;
-            if (bCnt > 0 && gCnt > 0) return;
-          }
-
-          candidates.push({
-            name,
-            kana: kana + "（読み例）",
-            gender: g,
-            tags,
-            chars: objs.map(o => o.char),
-            kanjiObjs: objs,
-            strokes: objs.map(o => o.strokes),
-            total: objs.reduce((a, o) => a + o.strokes, 0),
-            hasSym,
-            isAuto: true,
-            score: bonus
-          });
-        };
-
-        if (!isThree) {
-          for (let i = 0; i < top1.length; i++) {
-            for (let j = 0; j < top2.length; j++) {
-              const sc = scoreKanji(top1[i], false) + scoreKanji(top2[j], true) - (i * 0.3 + j * 0.3);
-              pushCand([top1[i], top2[j]], sc);
-            }
-          }
-        } else {
-          const midPool = top2.filter(k => POPULAR_MID_3.has(k.char));
-          const useMid = midPool.length ? midPool : top2.slice(0, 5);
-          for (let i = 0; i < Math.min(8, top1.length); i++) {
-            for (let j = 0; j < useMid.length; j++) {
-              for (let k = 0; k < Math.min(8, top3.length); k++) {
-                const sc = scoreKanji(top1[i], false) + scoreKanji(top3[k], true) + (POPULAR_MID_3.has(useMid[j].char) ? 4 : 0) - (i * 0.3 + k * 0.3);
-                pushCand([top1[i], useMid[j], top3[k]], sc);
-              }
-            }
-          }
-        }
-
-        candidates.sort((a, b) => b.score - a.score);
-        return candidates.slice(0, 24);
-      }
-
-      /* =======================================================================
-       * 5. カード描画
-       * ======================================================================= */
       function createNameCardHtml(item) {
         const g = genderLabel(item.gender);
         const saved = isFav(item.name);
@@ -1112,24 +1174,23 @@
           .join("");
         const tagsHtml = (item.tags || []).map(t => `<span class="badge badge-tag">${escapeHtml(t)}</span>`).join("");
         const symHtml = item.hasSym ? `<span class="badge badge-sym">左右対称</span>` : "";
-        const autoHtml = item.isAuto ? `<span class="badge badge-auto">自動提案</span>` : "";
         const searchUrl = `https://www.google.com/search?q=${encodeURIComponent("名付け " + item.name + " 読み")}`;
 
         return `
-          <article class="name-card ${item.isAuto ? "auto-card" : ""}">
+          <article class="name-card">
             <div class="name-top">
               <div class="name-main">
                 <span class="name-kanji">${escapeHtml(item.name)}</span>
                 <span class="name-kana">${escapeHtml(item.kana)}</span>
               </div>
-              <button type="button" class="fav-toggle ${saved ? "saved" : ""}" data-fav-name="${escapeHtml(item.name)}" data-is-auto="${item.isAuto ? "1" : "0"}">
+              <button type="button" class="fav-toggle ${saved ? "saved" : ""}" data-fav-name="${escapeHtml(item.name)}">
                 ${saved ? "★ 保存済" : "☆ 保存"}
               </button>
             </div>
             <div class="badge-row">
               <span class="badge ${g.cls}">${g.text}</span>
               <span class="badge badge-stroke">${item.strokes.join("＋")}＝${item.total}画</span>
-              ${autoHtml}${symHtml}${tagsHtml}
+              ${symHtml}${tagsHtml}
             </div>
             <div class="kanji-breakdown">${breakdown}</div>
             <div class="card-footer-links">
@@ -1145,7 +1206,12 @@
         const [s1, s2, s3] = strokesArr;
         const kw = document.getElementById("kanaFilterInput").value;
 
-        currentMatches = filterNames(strokesArr, currentGender, currentTag, symOnly, kw, searchMode);
+        // AIプロンプト更新
+        document.getElementById("aiPromptOutput").value = buildAiPrompt();
+        document.getElementById("aiKanjiCountBadge").textContent =
+          commonOnly ? "定番完全一致漢字から抽出" : "全完全一致漢字から抽出";
+
+        currentMatches = filterNames(strokesArr, currentGender, currentTag, symOnly, commonOnly, kw, searchMode);
         document.getElementById("resultCountText").textContent = `${currentMatches.length.toLocaleString()}件`;
 
         let condText = "";
@@ -1153,7 +1219,7 @@
           const tt = parseInputNum("totalStroke", 50);
           condText = tt !== null
             ? `条件：<span class="summary-strong">合計画数（地格）${tt}画</span>`
-            : `合計画数未入力のため辞典全体（${NAMES.length.toLocaleString()}件）から表示中`;
+            : `合計画数未入力のため厳選辞典全体から表示中`;
         } else {
           const parts = [];
           if (s1 !== null) parts.push(`1字目:${s1}画`);
@@ -1162,13 +1228,13 @@
           const sum = (s1 || 0) + (s2 || 0) + (s3 || 0);
           condText = parts.length
             ? `条件：<span class="summary-strong">${parts.join(" / ")}</span>` + (s1 && s2 ? `（地格 ${sum}画）` : "")
-            : `画数未入力のため辞典全体（${NAMES.length.toLocaleString()}件）から表示中`;
+            : `画数未入力のため厳選辞典全体から表示中`;
         }
         document.getElementById("searchSummaryBar").innerHTML = condText;
 
         const container = document.getElementById("nameResults");
         if (currentMatches.length === 0) {
-          container.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">厳選辞典に一致する候補がありません。<br>下の<strong>「自動組み合わせ提案」</strong>や<strong>「完全一致漢字パレット」</strong>をチェックしてみてください。</div>`;
+          container.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">この画数条件に一致する厳選辞典の名前がありません。<br>上の<strong>「AI（Gemini）相談用プロンプト」</strong>をコピーしてGeminiに聞くと、この画数で作れる自然な名前を提案してもらえます。</div>`;
           document.getElementById("loadMoreWrap").style.display = "none";
         } else {
           const slice = currentMatches.slice(0, shownCount);
@@ -1182,32 +1248,17 @@
           }
         }
 
-        // 自動提案＆パレット（文字ごとの画数モード時）
-        const autoCard = document.getElementById("autoSuggestCard");
         const palCard = document.getElementById("paletteCard");
         if (searchMode === "each") {
           palCard.style.display = "block";
           renderPalette(strokesArr);
-
-          if (s1 !== null && s2 !== null) {
-            const autos = generateAutoSuggestions(strokesArr, currentGender, currentTag, symOnly, kw);
-            latestAutoMap = new Map(autos.map(a => [a.name, a]));
-            autoCard.style.display = "block";
-            document.getElementById("autoCountBadge").textContent = `${autos.length}件`;
-            document.getElementById("autoResults").innerHTML = autos.length
-              ? autos.map(createNameCardHtml).join("")
-              : `<div class="empty-state" style="grid-column:1/-1;">この条件での追加自動提案はありません。</div>`;
-          } else {
-            autoCard.style.display = "none";
-          }
         } else {
-          autoCard.style.display = "none";
           palCard.style.display = "none";
         }
       }
 
       /* =======================================================================
-       * 6. 漢字組み合わせパレット
+       * 5. 漢字組み合わせパレット
        * ======================================================================= */
       function renderPalette(strokesArr) {
         const area = document.getElementById("paletteArea");
@@ -1223,7 +1274,7 @@
           if (!st) {
             paletteSelection[i] = null;
           } else {
-            const list = KANJI_BY_STROKE.get(st) || [];
+            const list = getKanjiCandidatesForStroke(st, currentGender, commonOnly);
             if (!paletteSelection[i] || !list.some(k => k.char === paletteSelection[i])) {
               paletteSelection[i] = list.length ? list[0].char : null;
             }
@@ -1258,10 +1309,7 @@
         `;
 
         for (const slot of activeSlots) {
-          const allList = KANJI_BY_STROKE.get(slot.st) || [];
-          const filteredList = currentGender === "all" ? allList : allList.filter(k => matchGenderForKanji(k, currentGender));
-          const list = filteredList.length ? filteredList : allList;
-
+          const list = getKanjiCandidatesForStroke(slot.st, currentGender, commonOnly);
           html += `<div class="slot-block">
             <div class="slot-header">${slot.idx + 1}文字目の候補（${slot.st}画・${list.length}字）</div>
             <div class="kanji-chips">
@@ -1303,7 +1351,7 @@
       }
 
       /* =======================================================================
-       * 7. 一括照合
+       * 6. 一括照合＆複数パターンAI相談プロンプト
        * ======================================================================= */
       function parseBatchLines(text) {
         const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -1320,12 +1368,51 @@
         return patterns;
       }
 
+      function buildBatchAiPrompt(patterns) {
+        const genderText = batchGender === "boy" ? "男の子"
+          : batchGender === "girl" ? "女の子"
+          : batchGender === "neutral" ? "男女どちらでも使える中性的な"
+          : "男の子・女の子（性別指定なし）";
+
+        const uniqueStrokes = [...new Set(patterns.flat())].sort((a, b) => a - b);
+        const kanjiDictLines = uniqueStrokes.map(st => {
+          const list = getKanjiCandidatesForStroke(st, batchGender, true);
+          return `・${st}画：【 ${list.map(k => k.char).join("・")} 】`;
+        });
+
+        const patLines = patterns.map((pat, idx) =>
+          `パターン${idx + 1}：${pat.map((n, i) => `${i + 1}字目=${n}画`).join("、")}（地格 ${pat.reduce((a, b) => a + b, 0)}画）`
+        );
+
+        return [
+          `新字体・旧字体・康熙字典のすべてで画数が完全一致する漢字だけを使って、${genderText}の名前を提案してください。`,
+          `以下の画数パターンのうち、自然な名前が作りやすいものを選んで合計15〜20個提案してください。`,
+          ``,
+          `【候補の画数パターン】`,
+          ...patLines,
+          ``,
+          `【使用してよい漢字リスト（各画数ごとに、以下の漢字の中だけを使ってください）】`,
+          ...kanjiDictLines,
+          ``,
+          `【お願い】`,
+          `・上記の漢字リスト以外の漢字は1文字も使わないでください。`,
+          `・不自然な造語は避け、実際に名付けで好まれる自然な響き・意味の名前だけを厳選してください。`,
+          `・各候補について「名前（ふりがな）・該当パターン・漢字の意味や魅力」を教えてください。`
+        ].join("\n");
+      }
+
       function runBatchSearch() {
         const patterns = parseBatchLines(document.getElementById("batchInput").value);
         if (!patterns.length) {
           showToast("2〜3文字の画数パターン（例: 9-12）を入力してください");
           return;
         }
+
+        // まとめAIプロンプト表示
+        const aiCard = document.getElementById("batchAiCard");
+        aiCard.style.display = "block";
+        document.getElementById("batchAiPromptOutput").value = buildBatchAiPrompt(patterns);
+
         const card = document.getElementById("batchResultCard");
         const container = document.getElementById("batchResults");
         card.style.display = "block";
@@ -1333,7 +1420,7 @@
 
         const html = patterns.map(pat => {
           const arr = [pat[0], pat[1], pat[2] ?? null];
-          const hits = filterNames(arr, batchGender, "all", false, "", "each");
+          const hits = filterNames(arr, batchGender, "all", false, false, "", "each");
           totalHits += hits.length;
           const label = pat.join("画 ＋ ") + "画（地格 " + pat.reduce((a, b) => a + b, 0) + "画）";
           const jumpParam = pat.join("-");
@@ -1345,13 +1432,13 @@
                 <span>${label}</span>
                 <div style="display:flex; gap:6px; align-items:center;">
                   <span class="strict-badge">辞典 ${hits.length}件</span>
-                  <button type="button" class="btn btn-sub btn-sm" data-jump-pattern="${jumpParam}">全候補・自動提案を見る</button>
+                  <button type="button" class="btn btn-sub btn-sm" data-jump-pattern="${jumpParam}">個別AI相談・パレットへ</button>
                 </div>
               </div>
               ${previewHits.length
                 ? `<div class="name-grid">${previewHits.map(createNameCardHtml).join("")}</div>` +
-                  (hits.length > 6 ? `<div class="hint" style="margin:6px 0 0;">ほか ${hits.length - 6}件 →「全候補・自動提案を見る」で確認</div>` : "")
-                : `<div class="hint" style="margin:4px 0 0;">辞典に一致なし →「全候補・自動提案を見る」で自動組み合わせ＆パレットを確認できます。</div>`
+                  (hits.length > 6 ? `<div class="hint" style="margin:6px 0 0;">ほか ${hits.length - 6}件 →「個別AI相談・パレットへ」で確認</div>` : "")
+                : `<div class="hint" style="margin:4px 0 0;">辞典に一致なし → 上のAIプロンプトまたは「個別AI相談・パレットへ」で候補を作成できます。</div>`
               }
             </div>
           `;
@@ -1379,14 +1466,14 @@
       }
 
       /* =======================================================================
-       * 8. 漢字辞典タブ
+       * 7. 漢字辞典タブ
        * ======================================================================= */
       function initDictChips() {
         const wrap = document.getElementById("dictStrokeChips");
         let html = `<button type="button" class="chip active" data-ds="all">すべて</button>`;
         for (let st = 1; st <= 22; st++) {
           const cnt = (KANJI_BY_STROKE.get(st) || []).length;
-          if (cnt > 0) html += `<button type="button" class="chip" data-ds="${st}">${st}画(${cnt})</button>`;
+          if (cnt > 0) html += `<button type="button" class="chip" data-ds="${st}">${st}画</button>`;
         }
         wrap.innerHTML = html;
         wrap.addEventListener("click", e => {
@@ -1401,13 +1488,16 @@
       function renderDict() {
         const kw = document.getElementById("dictSearchInput").value.trim();
         const sym = document.getElementById("dictSymOnly").checked;
+        const onlyC = document.getElementById("dictCommonOnly").checked;
         const list = [];
         for (const k of KANJI_MAP.values()) {
           if (dictStrokeFilter !== "all" && k.strokes !== parseInt(dictStrokeFilter, 10)) continue;
+          if (onlyC && !k.isCommon) continue;
           if (sym && !k.isSym) continue;
           if (kw && !k.char.includes(kw) && !k.reading.includes(kw) && !k.meaning.includes(kw)) continue;
           list.push(k);
         }
+        list.sort((a, b) => a.strokes - b.strokes);
         document.getElementById("dictCountBadge").textContent = `${list.length}字`;
         const grid = document.getElementById("dictGrid");
         if (!list.length) {
@@ -1434,7 +1524,7 @@
       }
 
       /* =======================================================================
-       * 9. お気に入りタブ
+       * 8. お気に入りタブ
        * ======================================================================= */
       function renderFavorites() {
         const container = document.getElementById("favoritesList");
@@ -1487,7 +1577,7 @@
       }
 
       /* =======================================================================
-       * 10. イベント登録・初期化
+       * 9. イベント登録・初期化
        * ======================================================================= */
       function switchTab(tabName) {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
@@ -1548,6 +1638,11 @@
         renderSearchResults();
       });
 
+      document.getElementById("commonOnlyCheck").addEventListener("change", e => {
+        commonOnly = e.target.checked;
+        renderSearchResults();
+      });
+
       document.getElementById("symOnlyCheck").addEventListener("change", e => {
         symOnly = e.target.checked;
         renderSearchResults();
@@ -1568,15 +1663,26 @@
 
       document.getElementById("clearSearchBtn").addEventListener("click", () => {
         ["s1", "s2", "s3", "totalStroke", "kanaFilterInput"].forEach(id => document.getElementById(id).value = "");
-        currentGender = "all"; currentTag = "all"; symOnly = false; totalLenFilter = "all";
+        currentGender = "all"; currentTag = "all"; symOnly = false; commonOnly = true; totalLenFilter = "all";
         document.getElementById("symOnlyCheck").checked = false;
+        document.getElementById("commonOnlyCheck").checked = true;
         document.querySelectorAll("#genderChips .chip").forEach(c => c.classList.toggle("active", c.dataset.gender === "all"));
         document.querySelectorAll("#tagChips .chip").forEach(c => c.classList.toggle("active", c.dataset.tag === "all"));
         document.querySelectorAll("#totalLenChips .chip").forEach(c => c.classList.toggle("active", c.dataset.len === "all"));
         renderSearchResults();
       });
 
-      document.getElementById("copyUrlBtn").addEventListener("click", async () => {
+      document.getElementById("copyAiPromptBtn").addEventListener("click", () => {
+        const txt = document.getElementById("aiPromptOutput").value;
+        copyTextSafe(txt, "AI相談用プロンプトをコピーしました");
+      });
+
+      document.getElementById("copyBatchAiPromptBtn").addEventListener("click", () => {
+        const txt = document.getElementById("batchAiPromptOutput").value;
+        copyTextSafe(txt, "まとめて相談用プロンプトをコピーしました");
+      });
+
+      document.getElementById("copyUrlBtn").addEventListener("click", () => {
         const params = new URLSearchParams();
         if (searchMode === "total") {
           const tt = parseInputNum("totalStroke", 50);
@@ -1587,15 +1693,14 @@
         }
         if (currentGender !== "all") params.set("g", currentGender);
         const url = `${location.origin}${location.pathname}${params.toString() ? "?" + params.toString() : ""}`;
-        try { await navigator.clipboard.writeText(url); showToast("条件URLをコピーしました"); }
-        catch { prompt("以下のURLをコピーしてください", url); }
+        copyTextSafe(url, "条件URLをコピーしました");
       });
 
       document.addEventListener("click", e => {
         const btn = e.target.closest("[data-fav-name]");
         if (!btn) return;
         const name = btn.dataset.favName;
-        const found = NAMES.find(n => n.name === name) || latestAutoMap.get(name);
+        const found = NAMES.find(n => n.name === name);
         if (found) {
           toggleFavorite(found);
           if (document.getElementById("tab-batch").classList.contains("active")) runBatchSearch();
@@ -1606,6 +1711,7 @@
       document.getElementById("clearBatchBtn").addEventListener("click", () => {
         document.getElementById("batchInput").value = "";
         document.getElementById("batchResultCard").style.display = "none";
+        document.getElementById("batchAiCard").style.display = "none";
       });
       document.getElementById("insertSampleBatchBtn").addEventListener("click", () => {
         document.getElementById("batchInput").value = "9-12\n11-4\n12-6\n6-2-9\n17-8";
@@ -1614,6 +1720,7 @@
 
       document.getElementById("dictSearchInput").addEventListener("input", renderDict);
       document.getElementById("dictSymOnly").addEventListener("change", renderDict);
+      document.getElementById("dictCommonOnly").addEventListener("change", renderDict);
 
       document.getElementById("exportFavBtn").addEventListener("click", () => {
         const blob = new Blob([JSON.stringify(favorites, null, 2)], { type: "application/json" });
